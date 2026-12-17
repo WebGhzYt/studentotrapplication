@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.db.models import AIFlowConfig, LLMProviderConfig, PortalBrandingConfig
+from app.services.hf_client import call_huggingface_chat
 from app.services.observability import trace_ai_operation
 
 
@@ -240,11 +241,36 @@ async def inspect_student_profile_photo(
             select(AIFlowConfig).where(AIFlowConfig.flow_key == "PHOTO_INSPECTION", AIFlowConfig.is_deleted == False)  # noqa: E712
         )
     ).scalar_one_or_none()
-    use_ollama = (preferred_provider != "LOCAL_ONLY") and (
+    use_hf = (preferred_provider != "LOCAL_ONLY") and settings.huggingface_enabled and (
+        (flow_cfg and flow_cfg.is_enabled and flow_cfg.engine_type == "HUGGINGFACE")
+        or (settings.is_vercel and (flow_cfg is None or flow_cfg.is_enabled))
+    )
+    use_ollama = (preferred_provider != "LOCAL_ONLY") and (not use_hf) and (
         flow_cfg is None or (flow_cfg.is_enabled and flow_cfg.engine_type == "OLLAMA")
     )
 
-    if use_ollama:
+    if use_hf:
+        hf_raw, hf_used, _ = await call_huggingface_chat(
+            vision_prompt,
+            model_id=(flow_cfg.model_id if flow_cfg else None),
+            image_b64=b64_img,
+            image_mime=detected_mime or "image/jpeg",
+            temperature=0.0,
+            max_tokens=160,
+            timeout_sec=6.0,
+        )
+        if hf_raw:
+            try:
+                clean = hf_raw.strip().strip("`")
+                if clean.lower().startswith("json"):
+                    clean = clean[4:].strip()
+                parsed_result = PhotoInspectionSchema.model_validate(json.loads(clean))
+                model_used = hf_used
+                execution_mode = "LIVE_HUGGINGFACE_VISION"
+            except Exception:
+                parsed_result = None
+
+    if use_ollama and parsed_result is None:
         rows = (
             await db.execute(
                 select(LLMProviderConfig)

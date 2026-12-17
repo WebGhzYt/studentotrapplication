@@ -21,6 +21,7 @@ from app.db.models import (
 )
 from app.services.audit_service import record_audit_event
 from app.services.guardrails_service import mask_pii_text
+from app.services.hf_client import call_huggingface_chat
 from app.services.observability import trace_ai_operation
 from app.services.rules_engine import evaluate_form_against_rules, get_flow_config
 
@@ -31,11 +32,16 @@ async def _run_local_ollama_summary(
     flow_key: str,
     prompt: str,
 ) -> tuple[str | None, str, str]:
-    """Run local Ollama model assigned to flow_key (returns (text_or_none, model_used, execution_mode))."""
+    """Run configured AI engine (Hugging Face or local Ollama) assigned to flow_key."""
     settings = get_settings()
     flow_cfg = await get_flow_config(db, flow_key)
+    use_hf = False
     if flow_cfg is not None:
-        if not flow_cfg.is_enabled or flow_cfg.engine_type != "OLLAMA":
+        if not flow_cfg.is_enabled:
+            return None, f"{flow_cfg.engine_type.lower()}:{flow_cfg.model_id}", "LOCAL_RULES_ONLY"
+        if flow_cfg.engine_type == "HUGGINGFACE" and settings.huggingface_enabled:
+            use_hf = True
+        elif flow_cfg.engine_type != "OLLAMA":
             return None, f"{flow_cfg.engine_type.lower()}:{flow_cfg.model_id}", "LOCAL_RULES_ONLY"
         model_id = flow_cfg.model_id
         timeout_sec = max(2.0, min(20.0, (flow_cfg.timeout_ms or 12000) / 1000.0))
@@ -43,8 +49,18 @@ async def _run_local_ollama_summary(
         model_id = f"ollama/{settings.DEFAULT_OLLAMA_MODEL}"
         timeout_sec = 8.0
 
-    ollama_name = model_id.replace("ollama/", "")
     base_url = settings.OLLAMA_BASE_URL.rstrip("/")
+    if settings.is_vercel and settings.huggingface_enabled and ("127.0.0.1" in base_url or "localhost" in base_url):
+        use_hf = True
+
+    if use_hf:
+        hf_txt, hf_used, _ = await call_huggingface_chat(
+            prompt, model_id=model_id, temperature=0.1, max_tokens=200, timeout_sec=timeout_sec
+        )
+        if hf_txt:
+            return mask_pii_text(hf_txt), hf_used, "LIVE_HUGGINGFACE_LLM"
+
+    ollama_name = model_id.replace("ollama/", "")
     try:
         async with httpx.AsyncClient(timeout=timeout_sec) as client:
             resp = await client.post(
@@ -63,6 +79,12 @@ async def _run_local_ollama_summary(
                     return mask_pii_text(txt), f"local:{model_id}", "LIVE_LOCAL_OLLAMA"
     except Exception:
         pass
+    if not use_hf and settings.huggingface_enabled:
+        hf_txt, hf_used, _ = await call_huggingface_chat(
+            prompt, model_id=model_id, temperature=0.1, max_tokens=200, timeout_sec=timeout_sec
+        )
+        if hf_txt:
+            return mask_pii_text(hf_txt), hf_used, "LIVE_HUGGINGFACE_LLM"
     return None, f"local:{model_id}+rules", "LOCAL_RULES_FALLBACK"
 
 

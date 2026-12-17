@@ -59,7 +59,7 @@ instrument_fastapi_app(app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
-    allow_origin_regex=r"^https?://(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.\d+\.\d+\.\d+|localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=r"^https?://(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.\d+\.\d+\.\d+|localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-zA-Z0-9-]+\.vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -85,5 +85,7 @@ async def health():
         "running_year": settings.RUNNING_YEAR,
         "academic_year": settings.ACADEMIC_YEAR,
         "redis_mode": "FakeRedis Fallback" if is_using_fake_redis() else "Redis Live",
-        "local_ai_only": True,
+        "database_backend": "postgres" if "postgres" in settings.DATABASE_URL else "sqlite",
+        "ai_mode": "huggingface-cloud" if settings.huggingface_enabled else "local-ollama",
+        "local_ai_only": not settings.huggingface_enabled,
     }

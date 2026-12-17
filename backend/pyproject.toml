@@ -9,8 +9,7 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.0.36",
     "aiosqlite>=0.20.0",
     "asyncpg>=0.30.0",
-    "alembic>=1.14.0",
-    "pydantic>=2.10.0",
+    "pydantic[email]>=2.10.0",
     "pydantic-settings>=2.7.0",
     "pyjwt>=2.10.0",
     "argon2-cffi>=23.1.0",
@@ -19,12 +18,17 @@ dependencies = [
     "httpx>=0.28.0",
     "python-multipart>=0.0.20",
     "langgraph>=0.3.0",
+    "reportlab>=4.2.5",
+    "pillow>=10.4.0",
+]
+
+[project.optional-dependencies]
+local = [
+    "alembic>=1.14.0",
     "pydantic-ai>=0.1.0",
     "fastmcp>=2.0.0",
     "litellm>=1.60.0",
     "arq>=0.26.0",
-    "reportlab>=4.2.5",
-    "pillow>=10.4.0",
     "pymupdf>=1.24.0,<2.0.0",
     "langsmith>=0.1.0",
     "langfuse>=3.0.0",
@@ -33,8 +37,6 @@ dependencies = [
     "opentelemetry-instrumentation-fastapi>=0.50b0",
     "opentelemetry-exporter-otlp-proto-http>=1.30.0",
 ]
-
-[project.optional-dependencies]
 dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.25.0",

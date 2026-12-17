@@ -365,13 +365,15 @@ async def upsert_ai_model(
     db: AsyncSession = Depends(get_db),
 ):
     provider = body.provider.upper()
-    if provider in ("GEMINI", "OPENAI", "HUGGINGFACE"):
+    hf_ok = get_settings().huggingface_enabled
+    if provider in ("GEMINI", "OPENAI") or (provider == "HUGGINGFACE" and not hf_ok):
         raise HTTPException(
             status_code=400,
             detail="Third-party cloud AI providers (Gemini, OpenAI, HuggingFace) are disabled. Only local models (Ollama / Browser AI) are allowed.",
         )
-    if provider not in ("OLLAMA", "WEBLLM"):
-        raise HTTPException(status_code=400, detail="AI model routes must use OLLAMA or WEBLLM.")
+    allowed_p = ("OLLAMA", "WEBLLM", "HUGGINGFACE") if hf_ok else ("OLLAMA", "WEBLLM")
+    if provider not in allowed_p:
+        raise HTTPException(status_code=400, detail=f"AI model routes must use {', '.join(allowed_p)}.")
 
     existing = (
         await db.execute(select(LLMProviderConfig).where(LLMProviderConfig.model_alias == body.model_alias))
@@ -431,13 +433,15 @@ async def update_ai_model(
     if not obj:
         raise HTTPException(status_code=404, detail="AI model config not found")
     prov = body.provider.upper()
-    if prov in ("GEMINI", "OPENAI", "HUGGINGFACE"):
+    hf_ok = get_settings().huggingface_enabled
+    if prov in ("GEMINI", "OPENAI") or (prov == "HUGGINGFACE" and not hf_ok):
         raise HTTPException(
             status_code=400,
             detail="Third-party cloud AI providers are disabled. Only local models (Ollama / Browser AI) are allowed.",
         )
-    if prov not in ("OLLAMA", "WEBLLM"):
-        raise HTTPException(status_code=400, detail="AI model routes must use OLLAMA or WEBLLM.")
+    allowed_p = ("OLLAMA", "WEBLLM", "HUGGINGFACE") if hf_ok else ("OLLAMA", "WEBLLM")
+    if prov not in allowed_p:
+        raise HTTPException(status_code=400, detail=f"AI model routes must use {', '.join(allowed_p)}.")
     obj.provider = prov
     obj.model_alias = body.model_alias
     obj.model_id = body.model_id
@@ -496,6 +500,10 @@ async def ping_ai_model(
     elif cfg.provider == "WEBLLM":
         reachable = True
         detail = "Browser WebGPU client-side model enabled"
+    elif cfg.provider == "HUGGINGFACE":
+        key = (cfg.api_key_value or get_settings().HUGGINGFACE_API_KEY or "").strip()
+        reachable = bool(key)
+        detail = "Hugging Face API key configured" if reachable else "Set HUGGINGFACE_API_KEY in environment"
     else:
         reachable = bool(cfg.api_key_value)
         detail = "API key configured in vault" if reachable else "API key not yet set (using fallback/mock)"
@@ -574,8 +582,9 @@ async def update_ai_flow_config(
     db: AsyncSession = Depends(get_db),
 ):
     eng = body.engine_type.strip().upper()
-    if eng not in ("OLLAMA", "WEBLLM", "WEBGPU_ONNX", "LOCAL_RULES_ONLY"):
-        raise HTTPException(status_code=400, detail="engine_type must be OLLAMA, WEBLLM, WEBGPU_ONNX, or LOCAL_RULES_ONLY")
+    allowed_eng = ("OLLAMA", "WEBLLM", "WEBGPU_ONNX", "LOCAL_RULES_ONLY", "HUGGINGFACE") if get_settings().huggingface_enabled else ("OLLAMA", "WEBLLM", "WEBGPU_ONNX", "LOCAL_RULES_ONLY")
+    if eng not in allowed_eng:
+        raise HTTPException(status_code=400, detail=f"engine_type must be {', '.join(allowed_eng)}")
     row = (await db.execute(select(AIFlowConfig).where(AIFlowConfig.flow_key == flow_key.upper()))).scalar_one_or_none()
     if not row:
         raise HTTPException(status_code=404, detail="AI flow config not found")

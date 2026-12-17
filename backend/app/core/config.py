@@ -1,8 +1,37 @@
+import os
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
+
+
+def _normalize_async_database_url(raw_url: str) -> tuple[str, bool]:
+    """Normalize postgres/postgresql URLs to postgresql+asyncpg and extract SSL flag cleanly."""
+    clean = (raw_url or "").strip()
+    if not clean:
+        return "", False
+    if clean.startswith("postgres://"):
+        clean = "postgresql+asyncpg://" + clean[len("postgres://") :]
+    elif clean.startswith("postgresql://"):
+        clean = "postgresql+asyncpg://" + clean[len("postgresql://") :]
+
+    ssl_required = "neon.tech" in clean.lower()
+    if clean.startswith("postgresql+asyncpg://"):
+        parsed = urlparse(clean)
+        kept_params: list[tuple[str, str]] = []
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True):
+            kl = k.lower()
+            if kl == "sslmode":
+                if v.lower() in ("require", "verify-ca", "verify-full"):
+                    ssl_required = True
+                continue
+            if kl == "channel_binding":
+                continue
+            kept_params.append((k, v))
+        clean = urlunparse(parsed._replace(query=urlencode(kept_params)))
+    return clean, ssl_required
 
 
 class Settings(BaseSettings):
@@ -26,6 +55,10 @@ class Settings(BaseSettings):
     DB_PASSWORD: SecretStr = SecretStr("")
     DB_NAME: str = "student_otr_portal_ai"
     DATABASE_URL: str = ""
+    POSTGRES_URL: str = ""
+    POSTGRES_URL_NON_POOLING: str = ""
+    NEON_DATABASE_URL: str = ""
+    DB_SSL_REQUIRED: bool = False
     REDIS_URL: str = "redis://127.0.0.1:6379/0"
 
     JWT_SECRET_KEY: str = "dev-local-jwt-secret-change-in-production-doppler"
@@ -36,6 +69,10 @@ class Settings(BaseSettings):
 
     OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
     DEFAULT_OLLAMA_MODEL: str = "gemma4:e2b"
+    ALLOW_HUGGINGFACE_CLOUD: bool = False
+    HUGGINGFACE_API_BASE_URL: str = "https://router.huggingface.co/v1"
+    DEFAULT_HUGGINGFACE_MODEL: str = "Qwen/Qwen2.5-7B-Instruct"
+    DEFAULT_HUGGINGFACE_VISION_MODEL: str = "Qwen/Qwen2.5-VL-7B-Instruct"
     GEMINI_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
     HUGGINGFACE_API_KEY: str = ""
@@ -62,7 +99,19 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def configure_database_url(self) -> "Settings":
-        if self.DATABASE_URL:
+        if os.getenv("VERCEL", "").strip().lower() in ("1", "true") and self.LOCAL_STORAGE_DIR == "./storage_blobs":
+            self.LOCAL_STORAGE_DIR = "/tmp/storage_blobs"
+
+        raw_override = (
+            self.DATABASE_URL
+            or self.POSTGRES_URL
+            or self.POSTGRES_URL_NON_POOLING
+            or self.NEON_DATABASE_URL
+        ).strip()
+        if raw_override:
+            norm_url, ssl_req = _normalize_async_database_url(raw_override)
+            self.DATABASE_URL = norm_url
+            self.DB_SSL_REQUIRED = self.DB_SSL_REQUIRED or ssl_req
             return self
 
         db_type = self.DB_TYPE.strip().lower()
@@ -76,10 +125,19 @@ class Settings(BaseSettings):
                 database=self.DB_NAME,
             ).render_as_string(hide_password=False)
         elif db_type == "sqlite":
-            self.DATABASE_URL = "sqlite+aiosqlite:///./student_otr_local.db"
+            prefix = "sqlite+aiosqlite:////tmp/" if self.is_vercel else "sqlite+aiosqlite:///./"
+            self.DATABASE_URL = f"{prefix}student_otr_local.db"
         else:
             raise ValueError("DB_TYPE must be 'sqlite' or 'postgres'")
         return self
+
+    @property
+    def is_vercel(self) -> bool:
+        return os.getenv("VERCEL", "").strip().lower() in ("1", "true")
+
+    @property
+    def huggingface_enabled(self) -> bool:
+        return self.ALLOW_HUGGINGFACE_CLOUD or bool((self.HUGGINGFACE_API_KEY or "").strip())
 
     @property
     def storage_path(self) -> Path:

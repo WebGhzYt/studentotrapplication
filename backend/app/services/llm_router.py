@@ -11,11 +11,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.db.models import AIFlowConfig, LLMProviderConfig
 from app.services.guardrails_service import mask_pii_text
+from app.services.hf_client import call_huggingface_chat
 from app.services.observability import trace_ai_operation
 from app.services.student_chat_service import simplify_policy_snippet, try_direct_friendly_student_reply
 
-SLM_PROVIDERS = {"OLLAMA", "WEBLLM"}
-LLM_PROVIDERS = {"OLLAMA"}
+SLM_PROVIDERS = {"OLLAMA", "WEBLLM", "HUGGINGFACE"}
+LLM_PROVIDERS = {"OLLAMA", "HUGGINGFACE"}
 
 
 async def select_provider_for_tier(
@@ -26,9 +27,11 @@ async def select_provider_for_tier(
     flow_key: str = "AGENTIC_RAG_CHAT",
 ) -> tuple[str, LLMProviderConfig | None, AIFlowConfig | None]:
     """
-    Pick the highest-priority enabled local AI model configured by Admin
-    (100% Local-Only: Ollama / WebLLM — zero third-party cloud APIs).
+    Pick the highest-priority enabled AI model configured by Admin
+    (Local Ollama / WebLLM, or Hugging Face Router when HUGGINGFACE_API_KEY is configured).
     """
+    settings = get_settings()
+    allowed_providers = ["OLLAMA", "HUGGINGFACE"] if settings.huggingface_enabled else ["OLLAMA"]
     flow_cfg = (
         await db.execute(
             select(AIFlowConfig).where(AIFlowConfig.flow_key == flow_key, AIFlowConfig.is_deleted == False)  # noqa: E712
@@ -41,7 +44,7 @@ async def select_provider_for_tier(
             .where(
                 LLMProviderConfig.is_enabled == True,  # noqa: E712
                 LLMProviderConfig.is_deleted == False,  # noqa: E712
-                LLMProviderConfig.provider == "OLLAMA",
+                LLMProviderConfig.provider.in_(allowed_providers),
             )
             .order_by(LLMProviderConfig.priority_order.asc())
         )
@@ -102,18 +105,38 @@ async def invoke_slm_or_llm_with_rag(
         db, preferred_tier=preferred_tier, complexity=complexity, flow_key=flow_key
     )
     use_ollama = True
+    use_hf = False
     if flow_cfg is not None:
-        if not flow_cfg.is_enabled or flow_cfg.engine_type != "OLLAMA":
+        if not flow_cfg.is_enabled:
+            use_ollama = False
+        elif flow_cfg.engine_type == "HUGGINGFACE" and settings.huggingface_enabled:
+            use_ollama = False
+            use_hf = True
+        elif flow_cfg.engine_type != "OLLAMA":
             use_ollama = False
         model_id = flow_cfg.model_id
         timeout_sec = max(2.0, min(30.0, (flow_cfg.timeout_ms or 15000) / 1000.0))
         base_url = (cfg.endpoint_url if cfg and cfg.endpoint_url else settings.OLLAMA_BASE_URL).rstrip("/")
     else:
-        model_id = cfg.model_id if cfg else f"ollama/{settings.DEFAULT_OLLAMA_MODEL}"
-        timeout_sec = 6.0
+        model_id = cfg.model_id if cfg else (
+            f"huggingface/{settings.DEFAULT_HUGGINGFACE_MODEL}"
+            if settings.huggingface_enabled
+            else f"ollama/{settings.DEFAULT_OLLAMA_MODEL}"
+        )
+        timeout_sec = 8.0
         base_url = (cfg.endpoint_url if cfg and cfg.endpoint_url else settings.OLLAMA_BASE_URL).rstrip("/")
-        if cfg is None:
+        if cfg and cfg.provider == "HUGGINGFACE" and settings.huggingface_enabled:
             use_ollama = False
+            use_hf = True
+        elif cfg is None:
+            use_ollama = False
+            use_hf = settings.huggingface_enabled
+
+    if settings.is_vercel and settings.huggingface_enabled:
+        # Vercel serverless cannot call host 127.0.0.1 Ollama unless a remote OLLAMA_BASE_URL was configured
+        if "127.0.0.1" in base_url or "localhost" in base_url:
+            use_ollama = False
+            use_hf = True
 
     history_block = ""
     if history:
@@ -170,7 +193,22 @@ async def invoke_slm_or_llm_with_rag(
                 execution_mode = "LIVE_STUDENT_CHAT_CONTEXT"
                 token_usage["completion_tokens"] = len(answer_text.split())
 
-        # 1. Try real local Ollama SLM if enabled for this flow (zero third-party cloud APIs)
+        # 1. Try Hugging Face Router LLM if active for this flow or running in Vercel cloud
+        if answer_text is None and use_hf and settings.huggingface_enabled:
+            hf_raw, hf_used, hf_tok = await call_huggingface_chat(
+                prompt,
+                model_id=model_id,
+                temperature=0.2,
+                max_tokens=260,
+                timeout_sec=timeout_sec,
+            )
+            if hf_raw:
+                answer_text = hf_raw
+                model_id = hf_used
+                execution_mode = "LIVE_HUGGINGFACE_LLM"
+                token_usage = hf_tok
+
+        # 2. Try local Ollama SLM if enabled for this flow
         if answer_text is None and use_ollama:
             ollama_name = model_id.replace("ollama/", "")
             try:
@@ -198,7 +236,22 @@ async def invoke_slm_or_llm_with_rag(
             except Exception:
                 answer_text = None
 
-        # 2. Deterministic Local Grounded Synthesis Fallback
+        # 2B. Fallback to Hugging Face if Ollama unreachable & HUGGINGFACE_API_KEY configured
+        if answer_text is None and not use_hf and settings.huggingface_enabled:
+            hf_raw, hf_used, hf_tok = await call_huggingface_chat(
+                prompt,
+                model_id=model_id,
+                temperature=0.2,
+                max_tokens=260,
+                timeout_sec=timeout_sec,
+            )
+            if hf_raw:
+                answer_text = hf_raw
+                model_id = hf_used
+                execution_mode = "LIVE_HUGGINGFACE_LLM"
+                token_usage = hf_tok
+
+        # 3. Deterministic Local Grounded Synthesis Fallback
         if answer_text is None:
             answer_text = _synthesize_grounded_rag_answer(
                 query=query,

@@ -13,7 +13,10 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-import fitz
+try:
+    import fitz  # type: ignore[import-not-found]
+except ImportError:
+    fitz = None  # type: ignore[assignment]
 import httpx
 from PIL import Image, ImageFilter, ImageOps
 from pydantic import BaseModel, Field
@@ -23,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.db.models import AIFlowConfig, LLMProviderConfig
 from app.services.guardrails_service import check_prompt_injection, mask_pii_text
+from app.services.hf_client import call_huggingface_chat
 from app.services.observability import trace_ai_operation
 
 _WIN_OCR_SCRIPT = Path(__file__).resolve().parent / "win_ocr.ps1"
@@ -165,19 +169,20 @@ async def _run_windows_ocr_async(image_bytes: bytes) -> str:
 
 def _extract_pdf_text_and_image(raw_bytes: bytes) -> tuple[str, bytes | None, str | None, str]:
     """Extract PDF text and render its first page for local OCR/Vision extraction."""
-    try:
-        with fitz.open(stream=raw_bytes, filetype="pdf") as pdf:
-            if pdf.page_count:
-                text_chunks = [page.get_text("text") for page in pdf]
-                page = pdf[0]
-                max_dimension = max(page.rect.width, page.rect.height)
-                scale = min(2.0, 1600 / max_dimension) if max_dimension else 1.0
-                pixmap = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
-                img_bytes, img_b64, img_mime = _prepare_card_image_bytes(pixmap.tobytes("png"))
-                extracted_text = re.sub(r"\s+", " ", " ".join(text_chunks)).strip()
-                return extracted_text, img_bytes, img_b64, img_mime
-    except (fitz.FileDataError, RuntimeError, ValueError):
-        pass
+    if fitz is not None:
+        try:
+            with fitz.open(stream=raw_bytes, filetype="pdf") as pdf:
+                if pdf.page_count:
+                    text_chunks = [page.get_text("text") for page in pdf]
+                    page = pdf[0]
+                    max_dimension = max(page.rect.width, page.rect.height)
+                    scale = min(2.0, 1600 / max_dimension) if max_dimension else 1.0
+                    pixmap = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+                    img_bytes, img_b64, img_mime = _prepare_card_image_bytes(pixmap.tobytes("png"))
+                    extracted_text = re.sub(r"\s+", " ", " ".join(text_chunks)).strip()
+                    return extracted_text, img_bytes, img_b64, img_mime
+        except Exception:
+            pass
 
     # Retain lightweight extraction for malformed PDFs that still contain readable streams.
     text_chunks: list[str] = []
@@ -449,7 +454,13 @@ async def run_ocr_and_pydantic_extraction(
     extracted: ExtractedIdentitySchema | None = None
     last_error: str | None = None
 
-    use_ollama = (flow_cfg is None) or (flow_cfg.is_enabled and flow_cfg.engine_type == "OLLAMA")
+    use_hf = settings.huggingface_enabled and (
+        (flow_cfg and flow_cfg.is_enabled and flow_cfg.engine_type == "HUGGINGFACE")
+        or (settings.is_vercel and (flow_cfg is None or flow_cfg.is_enabled))
+    )
+    use_ollama = (not use_hf) and (
+        (flow_cfg is None) or (flow_cfg.is_enabled and flow_cfg.engine_type == "OLLAMA")
+    )
     target_models: list[tuple[str, str, float]] = []
     if use_ollama:
         if flow_cfg and flow_cfg.model_id:
@@ -458,8 +469,33 @@ async def run_ocr_and_pydantic_extraction(
             if not any(m[0] == cfg.model_id for m in target_models):
                 target_models.append((cfg.model_id, cfg.endpoint_url or settings.OLLAMA_BASE_URL, 35.0))
 
-    # 100% Local-only execution: local WinRT OCR first, then local Ollama Vision if needed (zero cloud APIs)
-    if use_ollama and (img_b64 or combined_input) and not (found_local_ocr and win_ocr_text):
+    if (img_b64 or combined_input) and settings.huggingface_enabled and (use_hf or not target_models):
+        hf_raw, hf_used, hf_tok = await call_huggingface_chat(
+            prompt,
+            model_id=(flow_cfg.model_id if flow_cfg else None),
+            image_b64=img_b64,
+            image_mime=img_mime or "image/jpeg",
+            temperature=0.0,
+            max_tokens=240,
+            timeout_sec=15.0,
+        )
+        if hf_raw:
+            try:
+                parsed = _clean_json_response(hf_raw)
+                parsed.setdefault("doc_type", doc_type)
+                if parsed.get("dob"):
+                    parsed["dob"] = _normalize_date_to_iso(str(parsed["dob"])) or parsed["dob"]
+                candidate = ExtractedIdentitySchema.model_validate(parsed)
+                if not _is_hallucinated_sample(candidate, combined_input):
+                    extracted = candidate
+                    model_used = hf_used
+                    execution_mode = "LIVE_HUGGINGFACE_VISION" if img_b64 else "LIVE_HUGGINGFACE_TEXT"
+                    token_usage = hf_tok
+            except Exception as exc:
+                last_error = str(exc)
+
+    # Local execution fallback: WinRT OCR first, then local Ollama Vision if needed
+    if use_ollama and extracted is None and (img_b64 or combined_input) and not (found_local_ocr and win_ocr_text):
         for m_id, ep_url, t_sec in target_models:
             if extracted is not None:
                 break

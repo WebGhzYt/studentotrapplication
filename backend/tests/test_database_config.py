@@ -36,3 +36,21 @@ def test_sqlite_remains_the_default_database() -> None:
     settings = Settings(_env_file=None, DATABASE_URL="", DB_TYPE="sqlite")
 
     assert settings.DATABASE_URL == "sqlite+aiosqlite:///./student_otr_local.db"
+
+
+def test_neon_postgres_url_normalizes_driver_and_ssl() -> None:
+    settings = Settings(
+        _env_file=None,
+        DATABASE_URL="postgresql://neondb_owner:secret@ep-demo-pooler.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+    )
+
+    assert settings.DATABASE_URL == "postgresql+asyncpg://neondb_owner:secret@ep-demo-pooler.aws.neon.tech/neondb"
+    assert settings.DB_SSL_REQUIRED is True
+
+
+def test_huggingface_enabled_flag() -> None:
+    s_off = Settings(_env_file=None, HUGGINGFACE_API_KEY="", ALLOW_HUGGINGFACE_CLOUD=False)
+    assert s_off.huggingface_enabled is False
+
+    s_on = Settings(_env_file=None, HUGGINGFACE_API_KEY="hf_demo_token", ALLOW_HUGGINGFACE_CLOUD=False)
+    assert s_on.huggingface_enabled is True

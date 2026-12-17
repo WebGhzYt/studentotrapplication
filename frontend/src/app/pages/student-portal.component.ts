@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ActionIconComponent } from '../core/action-icon.component';
+import { resolveApiUrl } from '../core/api-config';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { BrandingService } from '../core/branding.service';
@@ -4405,7 +4406,7 @@ export class StudentPortalComponent implements OnInit {
   }
 
   safeDocIframeUrl(url: string): SafeResourceUrl {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+    return this.sanitizer.bypassSecurityTrustResourceUrl(resolveApiUrl(url));
   }
 
   async syncDocumentsFromOtr(silent = false): Promise<void> {
@@ -5775,7 +5776,7 @@ export class StudentPortalComponent implements OnInit {
 
   async downloadReceipt(appId: string, appNo: string): Promise<void> {
     const token = this.auth.token();
-    const resp = await fetch(`/api/v1/applications/${appId}/receipt`, {
+    const resp = await fetch(resolveApiUrl(`/api/v1/applications/${appId}/receipt`), {
       headers: { Authorization: `Bearer ${token}` },
     });
     const blob = await resp.blob();
@@ -5789,7 +5790,7 @@ export class StudentPortalComponent implements OnInit {
 
   async downloadOtrQrCard(): Promise<void> {
     try {
-      const response = await fetch('/api/v1/otr/me/qr-card-pdf', {
+      const response = await fetch(resolveApiUrl('/api/v1/otr/me/qr-card-pdf'), {
         headers: { Authorization: `Bearer ${this.auth.token()}` },
       });
       if (!response.ok) {
@@ -5846,7 +5847,7 @@ export class StudentPortalComponent implements OnInit {
   }
 
   private async fetchOtrDetailsPdf(): Promise<Blob> {
-    const response = await fetch('/api/v1/otr/me/profile-pdf', {
+    const response = await fetch(resolveApiUrl('/api/v1/otr/me/profile-pdf'), {
       headers: { Authorization: `Bearer ${this.auth.token()}` },
     });
     if (!response.ok) {
@@ -5857,7 +5858,7 @@ export class StudentPortalComponent implements OnInit {
 
   async downloadApplicationForm(appId: string, appNo: string): Promise<void> {
     try {
-      const resp = await fetch(`/api/v1/applications/${appId}/form-pdf`, {
+      const resp = await fetch(resolveApiUrl(`/api/v1/applications/${appId}/form-pdf`), {
         headers: { Authorization: `Bearer ${this.auth.token()}` },
       });
       if (!resp.ok) {

@@ -422,11 +422,30 @@ async def seed_database(db: AsyncSession) -> None:
         )
         await db.flush()
     else:
-        # Ensure any legacy third-party cloud rows are disabled for strict local-only mode
+        # Ensure legacy Gemini/OpenAI rows remain disabled; allow HuggingFace when configured via HUGGINGFACE_API_KEY
         for row in existing_llm_rows:
-            if row.provider in ("GEMINI", "OPENAI", "HUGGINGFACE") and row.is_enabled:
+            if row.provider in ("GEMINI", "OPENAI") and row.is_enabled:
+                row.is_enabled = False
+            elif row.provider == "HUGGINGFACE" and not settings.huggingface_enabled and row.is_enabled:
                 row.is_enabled = False
         await db.flush()
+
+    if settings.huggingface_enabled:
+        has_hf = any(r.provider == "HUGGINGFACE" and not r.is_deleted for r in existing_llm_rows)
+        if not has_hf:
+            db.add(
+                LLMProviderConfig(
+                    provider="HUGGINGFACE",
+                    model_alias="hf-qwen-primary",
+                    model_id=f"huggingface/{settings.DEFAULT_HUGGINGFACE_MODEL}",
+                    is_enabled=True,
+                    priority_order=1,
+                    max_tokens=2048,
+                    temperature=0.1,
+                    endpoint_url=settings.HUGGINGFACE_API_BASE_URL,
+                )
+            )
+            await db.flush()
 
     # 7. Jan Aadhaar Config (Admin Toggleable)
     if not (await db.execute(select(JanAadhaarConfig).limit(1))).scalar_one_or_none():

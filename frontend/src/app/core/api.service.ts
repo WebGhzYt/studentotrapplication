@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { resolveApiUrl } from './api-config';
 import { FeeBreakdown, MastersBootstrap } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -28,7 +29,7 @@ export class ApiService {
   }
 
   async uploadToPresignedUrl(uploadUrl: string, blob: Blob): Promise<{ storage_key: string; size_bytes: number; sha256_checksum: string }> {
-    const resp = await fetch(uploadUrl, {
+    const resp = await fetch(resolveApiUrl(uploadUrl), {
       method: 'PUT',
       body: blob,
     });
@@ -139,7 +140,7 @@ export class ApiService {
     token: string | null,
     onProgress: (progress: { stage: string; message: string }) => void
   ): Promise<any> {
-    const response = await fetch('/api/v1/otr/validate-with-ai/stream', {
+    const response = await fetch(resolveApiUrl('/api/v1/otr/validate-with-ai/stream'), {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token || ''}`,

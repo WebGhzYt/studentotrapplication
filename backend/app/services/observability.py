@@ -7,11 +7,25 @@ from collections import deque
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-from opentelemetry import trace
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry.sdk.resources import Resource
-from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor, SpanExporter, SpanExportResult
+try:
+    from opentelemetry import trace
+    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+    from opentelemetry.sdk.resources import Resource
+    from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
+    from opentelemetry.sdk.trace.export import BatchSpanProcessor, SimpleSpanProcessor, SpanExporter, SpanExportResult
+
+    _OTEL_PACKAGES_AVAILABLE = True
+except ImportError:
+    trace = None  # type: ignore[assignment]
+    FastAPIInstrumentor = None  # type: ignore[assignment]
+    Resource = None  # type: ignore[assignment]
+    ReadableSpan = Any  # type: ignore[assignment,misc]
+    TracerProvider = None  # type: ignore[assignment]
+    BatchSpanProcessor = None  # type: ignore[assignment]
+    SimpleSpanProcessor = None  # type: ignore[assignment]
+    SpanExporter = object  # type: ignore[assignment,misc]
+    SpanExportResult = None  # type: ignore[assignment]
+    _OTEL_PACKAGES_AVAILABLE = False
 
 from app.core.config import get_settings
 from app.services.guardrails_service import mask_pii_dict, mask_pii_text
@@ -52,7 +66,7 @@ def init_observability() -> None:
     global _OTEL_INITIALIZED, _LANGFUSE_CLIENT, _LANGFUSE_INIT_ATTEMPTED
     settings = get_settings()
 
-    if not _OTEL_INITIALIZED:
+    if not _OTEL_INITIALIZED and _OTEL_PACKAGES_AVAILABLE:
         resource = Resource.create(
             {
                 "service.name": settings.OTEL_SERVICE_NAME,
@@ -98,12 +112,14 @@ def init_observability() -> None:
 
 def instrument_fastapi_app(app: Any) -> None:
     init_observability()
-    if not getattr(app.state, "_otel_instrumented", False):
+    if _OTEL_PACKAGES_AVAILABLE and not getattr(app.state, "_otel_instrumented", False):
         FastAPIInstrumentor.instrument_app(app)
         app.state._otel_instrumented = True
 
 
 def get_current_otel_trace_id() -> str | None:
+    if not _OTEL_PACKAGES_AVAILABLE or trace is None:
+        return None
     span = trace.get_current_span()
     if span is None:
         return None
@@ -131,9 +147,17 @@ def trace_ai_operation(
     settings = get_settings()
     safe_inputs = mask_pii_dict(inputs or {})
     safe_meta = mask_pii_dict(metadata or {})
-    tracer = trace.get_tracer("student_otr.ai")
     result_box: dict[str, Any] = {"outputs": {}, "model": safe_meta.get("model", "")}
     t0 = time.perf_counter()
+
+    if not _OTEL_PACKAGES_AVAILABLE or trace is None:
+        try:
+            yield result_box
+        finally:
+            result_box["latency_ms"] = max(1, int((time.perf_counter() - t0) * 1000))
+        return
+
+    tracer = trace.get_tracer("student_otr.ai")
 
     with tracer.start_as_current_span(f"ai.{name}") as otel_span:
         otel_span.set_attribute("ai.run_type", run_type)

@@ -10,15 +10,19 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-connect_args = {}
+connect_args: dict = {}
+engine_kwargs: dict = {"echo": False, "future": True}
 if settings.DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
+else:
+    engine_kwargs["pool_pre_ping"] = True
+    if settings.DB_SSL_REQUIRED:
+        connect_args = {"ssl": "require"}
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=False,
-    future=True,
     connect_args=connect_args,
+    **engine_kwargs,
 )
 
 AsyncSessionLocal = async_sessionmaker(
