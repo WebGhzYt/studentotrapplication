@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { ActionIconComponent } from '../core/action-icon.component';
 import { ApiService } from '../core/api.service';
 import { BrandingService } from '../core/branding.service';
@@ -8,7 +9,7 @@ import { PaginationBarComponent } from '../core/pagination-bar.component';
 import { applyTableQuery, exportRowsToCsv, exportRowsToExcel } from '../core/table-utils';
 import { ToastService } from '../core/toast.service';
 
-type AdminTab = 'branding' | 'notifications' | 'accounts' | 'rbac' | 'models' | 'rag' | 'applications' | 'flow' | 'monitoring' | 'janaadhaar' | 'redis' | 'masters' | 'dates' | 'seo';
+type AdminTab = 'branding' | 'notifications' | 'accounts' | 'rbac' | 'models' | 'rag' | 'applications' | 'flow' | 'monitoring' | 'ai-costs' | 'janaadhaar' | 'redis' | 'masters' | 'dates' | 'seo';
 type TrashFilter = 'active' | 'deleted' | 'all';
 
 @Component({
@@ -1339,8 +1340,11 @@ type TrashFilter = 'active' | 'deleted' | 'all';
               </div>
             </div>
           }
+        </div>
+      }
 
-          @if (aiCosts(); as ac) {
+      <!-- TAB 3A: AI COST & CLOUD BENCHMARK + MONITORING COST SECTION -->
+      @if ((activeTab() === 'ai-costs' || activeTab() === 'monitoring') && aiCosts(); as ac) {
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
               <div class="flex flex-wrap justify-between items-center gap-3">
                 <div>
@@ -1573,6 +1577,8 @@ type TrashFilter = 'active' | 'deleted' | 'all';
             </div>
           }
 
+      @if (activeTab() === 'monitoring' && metrics(); as m) {
+        <div class="space-y-6">
           <div class="grid lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2">
@@ -2890,6 +2896,7 @@ type TrashFilter = 'active' | 'deleted' | 'all';
   `,
 })
 export class AdminPortalComponent implements OnInit {
+  private route = inject(ActivatedRoute);
   private api = inject(ApiService);
   private brandingSvc = inject(BrandingService);
   private toast = inject(ToastService);
@@ -2922,6 +2929,7 @@ export class AdminPortalComponent implements OnInit {
     { key: 'applications', label: 'Student Applications' },
     { key: 'flow', label: 'Flow Inspector' },
     { key: 'monitoring', label: 'Monitoring' },
+    { key: 'ai-costs', label: 'AI Cost & Cloud Benchmark' },
     { key: 'janaadhaar', label: 'Jan Aadhaar' },
     { key: 'redis', label: 'Redis Cache' },
     { key: 'masters', label: 'Masters' },
@@ -3462,7 +3470,14 @@ export class AdminPortalComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    await this.switchTab('branding');
+    this.route.queryParams.subscribe((params) => {
+      const requested = (params['tab'] || '').trim() as AdminTab;
+      const valid = this.adminTabs.some((t) => t.key === requested);
+      const targetTab: AdminTab = valid ? requested : 'branding';
+      if (this.activeTab() !== targetTab || !this.brandingForm.portal_name) {
+        void this.switchTab(targetTab);
+      }
+    });
   }
 
   async switchTab(tab: AdminTab): Promise<void> {
@@ -3495,6 +3510,7 @@ export class AdminPortalComponent implements OnInit {
     }
     if (tab === 'flow') this.flowEntities.set(await this.api.getFlowEntities(true));
     if (tab === 'monitoring') await this.refreshMetrics();
+    if (tab === 'ai-costs') await this.loadAiCosts();
     if (tab === 'janaadhaar') this.jaConfig = await this.api.getJanAadhaarConfig();
     if (tab === 'redis') await this.loadRedisSettings();
     if (tab === 'masters' || tab === 'dates') this.adminMasters.set(await this.api.getAllMastersAdmin(true));

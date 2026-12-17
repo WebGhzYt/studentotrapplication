@@ -161,13 +161,52 @@ import { ToastService } from './core/toast.service';
                 </a>
               }
               @if (auth.role() === 'admin') {
+                <div class="pt-2 pb-0.5 px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  Admin Controls
+                </div>
                 <a
                   routerLink="/admin"
-                  routerLinkActive="bg-indigo-600 text-white shadow-sm"
-                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-200 hover:bg-slate-800 transition"
+                  [class]="isAdminTab('default') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-200 hover:bg-slate-800'"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition"
                 >
                   <svg class="w-4 h-4 text-red-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                   <span>Admin Center</span>
+                </a>
+                <a
+                  routerLink="/admin"
+                  [queryParams]="{ tab: 'ai-costs' }"
+                  [class]="isAdminTab('ai-costs') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-200 hover:bg-slate-800 border border-emerald-500/40'"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition"
+                >
+                  <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  <span class="leading-snug">AI Cost &amp; Cloud Compare</span>
+                </a>
+                <a
+                  routerLink="/admin"
+                  [queryParams]="{ tab: 'monitoring' }"
+                  [class]="isAdminTab('monitoring') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-200 hover:bg-slate-800'"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition"
+                >
+                  <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  <span>Monitoring &amp; Logs</span>
+                </a>
+                <a
+                  routerLink="/admin"
+                  [queryParams]="{ tab: 'models' }"
+                  [class]="isAdminTab('models') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-200 hover:bg-slate-800'"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition"
+                >
+                  <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+                  <span>AI Engines &amp; Flows</span>
+                </a>
+                <a
+                  routerLink="/admin"
+                  [queryParams]="{ tab: 'applications' }"
+                  [class]="isAdminTab('applications') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-200 hover:bg-slate-800'"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition"
+                >
+                  <svg class="w-4 h-4 text-violet-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+                  <span>All Applications</span>
                 </a>
               }
             </nav>
@@ -340,6 +379,21 @@ export class AppComponent implements OnInit {
       !url.includes('view=applications') &&
       !url.includes('view=ai-helper') &&
       !url.includes('view=apply-ai')
+    );
+  }
+
+  isAdminTab(tab: 'default' | 'ai-costs' | 'monitoring' | 'models' | 'applications'): boolean {
+    const url = this.currentUrl();
+    if (!url.startsWith('/admin')) return false;
+    if (tab === 'ai-costs') return url.includes('tab=ai-costs');
+    if (tab === 'monitoring') return url.includes('tab=monitoring');
+    if (tab === 'models') return url.includes('tab=models');
+    if (tab === 'applications') return url.includes('tab=applications');
+    return (
+      !url.includes('tab=ai-costs') &&
+      !url.includes('tab=monitoring') &&
+      !url.includes('tab=models') &&
+      !url.includes('tab=applications')
     );
   }
 

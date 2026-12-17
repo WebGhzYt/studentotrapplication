@@ -375,6 +375,11 @@ test.describe('Student OTR Portal E2E (Playwright)', () => {
 
     await page.getByRole('button', { name: /^Masters$/i }).click();
     await expect(page.getByText(/Required Supporting Documents by Course Level/i)).toBeVisible();
+
+    // Admin front portal menu link navigates directly to AI Cost & Cloud Benchmark view
+    await page.getByRole('link', { name: /AI Cost & Cloud Compare/i }).click();
+    await expect(page).toHaveURL(/\/admin\?tab=ai-costs/);
+    await expect(page.getByText(/AI \/ LLM \/ SLM Cost Calculation, Token Consumption & Cloud Comparison/i)).toBeVisible();
   });
 
   test('student counselor assistant guides 10th-passed student and notifications show sample entries', async ({ page }) => {
