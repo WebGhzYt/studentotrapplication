@@ -1,0 +1,12 @@
+{
+  "/api": {
+    "target": "http://172.18.177.164:6007",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/health": {
+    "target": "http://172.18.177.164:6007",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

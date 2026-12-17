@@ -1,0 +1,1129 @@
+{
+  "sample_api_responses": [
+    {
+      "sample_index": 1,
+      "janId": "8492017463",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120101",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 71029384751,
+                "NAME_EN": "E*e*y* M*l*e*",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 71029384752,
+                "NAME_EN": "J*m*s M*l*e*",
+                "MEMBER_TYPE": "MEM"
+              },
+              {
+                "MEMBER_ID": 71029384753,
+                "NAME_EN": "L*a* M*l*e*",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "8492017463"
+          },
+          "signature": "MOCK-SIG-US-001-a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120115",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465001",
+            "data": [
+              {
+                "NAME_EN": "JAMES MILLER",
+                "NAME_LL": null,
+                "MEM_TYPE": "MEM",
+                "SRDR_MID": 71029384752,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "ROBERT MILLER",
+                "FATHER_NAME_LL": null,
+                "DOB": "14/03/1988",
+                "MOTHER_NAME_EN": "PATRICIA MILLER",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "3",
+                "GENDER": "MALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "EVELYN MILLER",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 5124893021,
+                "EMAIL": "james.miller88@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "JPMORGAN CHASE BANK",
+                "ACCOUNT_NO": "48291047582910",
+                "IFSC_CODE": "CHASUS33XXX",
+                "REL_WITH_HOF": "HUSBAND",
+                "INCOME": 85000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "SOFTWARE ENGINEER",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "BACHELORS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "OAKRIDGE DRIVE",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "412 Oakridge Drive, Apt 4B, Austin, Travis County, TX, 78704",
+                "HOUSE_NO_EN": "412",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 78704,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "300 W 6TH ST, AUSTIN, TX 78701",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-001-SEL-b8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 2,
+      "janId": "3948172650",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120201",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 82910475611,
+                "NAME_EN": "S*r*h J*h*s*n",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 82910475612,
+                "NAME_EN": "M*c*a*l J*h*s*n",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "3948172650"
+          },
+          "signature": "MOCK-SIG-US-002-c7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120219",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465002",
+            "data": [
+              {
+                "NAME_EN": "SARAH JOHNSON",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 82910475611,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "THOMAS ANDERSON",
+                "FATHER_NAME_LL": null,
+                "DOB": "22/07/1991",
+                "MOTHER_NAME_EN": "LINDA ANDERSON",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "2",
+                "GENDER": "FEMALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "MICHAEL JOHNSON",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 3127491820,
+                "EMAIL": "sarah.johnson91@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "BANK OF AMERICA",
+                "ACCOUNT_NO": "67382910485721",
+                "IFSC_CODE": "BOFAUS3NXXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 92000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "FINANCIAL ANALYST",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "MASTERS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "NORTH MICHIGAN AVENUE",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "845 North Michigan Avenue, Suite 1200, Chicago, Cook County, IL, 60611",
+                "HOUSE_NO_EN": "845",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 60611,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "135 S LASALLE ST, CHICAGO, IL 60603",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-002-SEL-d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 3,
+      "janId": "6182930475",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120305",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 93847561021,
+                "NAME_EN": "D*v*d W*l*i*m*",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 93847561022,
+                "NAME_EN": "J*s*i*a W*l*i*m*",
+                "MEMBER_TYPE": "MEM"
+              },
+              {
+                "MEMBER_ID": 93847561023,
+                "NAME_EN": "E*h*n W*l*i*m*",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "6182930475"
+          },
+          "signature": "MOCK-SIG-US-003-e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120322",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465003",
+            "data": [
+              {
+                "NAME_EN": "DAVID WILLIAMS",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 93847561021,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "CHARLES WILLIAMS",
+                "FATHER_NAME_LL": null,
+                "DOB": "09/11/1984",
+                "MOTHER_NAME_EN": "BARBARA WILLIAMS",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "3",
+                "GENDER": "MALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "JESSICA WILLIAMS",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 2068394712,
+                "EMAIL": "david.williams84@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "WELLS FARGO BANK",
+                "ACCOUNT_NO": "19283746501928",
+                "IFSC_CODE": "WFBIUS6SXXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 110000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "ARCHITECT",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "MASTERS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "PINE STREET",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "1520 Pine Street, Seattle, King County, WA, 98101",
+                "HOUSE_NO_EN": "1520",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 98101,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "999 THIRD AVE, SEATTLE, WA 98104",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-003-SEL-f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 4,
+      "janId": "2749103856",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120410",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 54637281901,
+                "NAME_EN": "E*i*y B*o*n",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 54637281902,
+                "NAME_EN": "D*n*e* B*o*n",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "2749103856"
+          },
+          "signature": "MOCK-SIG-US-004-a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120428",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465004",
+            "data": [
+              {
+                "NAME_EN": "EMILY BROWN",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 54637281901,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "RICHARD TAYLOR",
+                "FATHER_NAME_LL": null,
+                "DOB": "03/05/1993",
+                "MOTHER_NAME_EN": "SUSAN TAYLOR",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "2",
+                "GENDER": "FEMALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "DANIEL BROWN",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 3039281746,
+                "EMAIL": "emily.brown93@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "CITIBANK N.A.",
+                "ACCOUNT_NO": "38475619203847",
+                "IFSC_CODE": "CITIUS33XXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 78000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "REGISTERED NURSE",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "BACHELORS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "BLAKE STREET",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "1940 Blake Street, Unit 305, Denver, Denver County, CO, 80202",
+                "HOUSE_NO_EN": "1940",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 80202,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "1700 LINCOLN ST, DENVER, CO 80203",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-004-SEL-b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 5,
+      "janId": "9051827364",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120512",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 61728394051,
+                "NAME_EN": "C*r*s*o*h*r D*v*s",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 61728394052,
+                "NAME_EN": "A*h*e* D*v*s",
+                "MEMBER_TYPE": "MEM"
+              },
+              {
+                "MEMBER_ID": 61728394053,
+                "NAME_EN": "M*s*n D*v*s",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "9051827364"
+          },
+          "signature": "MOCK-SIG-US-005-c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120531",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465005",
+            "data": [
+              {
+                "NAME_EN": "CHRISTOPHER DAVIS",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 61728394051,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "JOSEPH DAVIS",
+                "FATHER_NAME_LL": null,
+                "DOB": "18/08/1986",
+                "MOTHER_NAME_EN": "MARGARET DAVIS",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "3",
+                "GENDER": "MALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "ASHLEY DAVIS",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 4046192837,
+                "EMAIL": "chris.davis86@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "TRUIST BANK",
+                "ACCOUNT_NO": "74839201657483",
+                "IFSC_CODE": "BRBTUS33XXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 96000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "LOGISTICS MANAGER",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "BACHELORS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "PEACHTREE STREET NE",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "1180 Peachtree Street NE, Atlanta, Fulton County, GA, 30309",
+                "HOUSE_NO_EN": "1180",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 30309,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "303 PEACHTREE ST NE, ATLANTA, GA 30308",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-005-SEL-d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 6,
+      "janId": "4829105736",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120614",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 72839405161,
+                "NAME_EN": "A*a*d* W*l*o*",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 72839405162,
+                "NAME_EN": "M*t*h*w W*l*o*",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "4829105736"
+          },
+          "signature": "MOCK-SIG-US-006-e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120633",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465006",
+            "data": [
+              {
+                "NAME_EN": "MATTHEW WILSON",
+                "NAME_LL": null,
+                "MEM_TYPE": "MEM",
+                "SRDR_MID": 72839405162,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "KENNETH WILSON",
+                "FATHER_NAME_LL": null,
+                "DOB": "29/01/1990",
+                "MOTHER_NAME_EN": "DONNA WILSON",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "3",
+                "GENDER": "MALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "AMANDA WILSON",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 6178493012,
+                "EMAIL": "matthew.wilson90@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "STATE STREET BANK",
+                "ACCOUNT_NO": "85940321768594",
+                "IFSC_CODE": "SBOSUS33XXX",
+                "REL_WITH_HOF": "HUSBAND",
+                "INCOME": 105000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "DATA SCIENTIST",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "MASTERS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "BOYLSTON STREET",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "755 Boylston Street, Boston, Suffolk County, MA, 02116",
+                "HOUSE_NO_EN": "755",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 2116,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "1 LINCOLN ST, BOSTON, MA 02111",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-006-SEL-f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 7,
+      "janId": "7391048265",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120718",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 83940516271,
+                "NAME_EN": "O*i*i* M*o*e",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 83940516272,
+                "NAME_EN": "A*d*e* M*o*e",
+                "MEMBER_TYPE": "MEM"
+              },
+              {
+                "MEMBER_ID": 83940516273,
+                "NAME_EN": "C*l*e M*o*e",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "7391048265"
+          },
+          "signature": "MOCK-SIG-US-007-a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120740",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465007",
+            "data": [
+              {
+                "NAME_EN": "OLIVIA MOORE",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 83940516271,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "EDWARD CLARK",
+                "FATHER_NAME_LL": null,
+                "DOB": "11/12/1989",
+                "MOTHER_NAME_EN": "DOROTHY CLARK",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "2",
+                "GENDER": "FEMALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "ANDREW MOORE",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 4159028374,
+                "EMAIL": "olivia.moore89@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "FIRST REPUBLIC BANK",
+                "ACCOUNT_NO": "96051432879605",
+                "IFSC_CODE": "FRBBUS6SXXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 125000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "PRODUCT MANAGER",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "MBA",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "MARKET STREET",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "620 Market Street, Floor 4, San Francisco, San Francisco County, CA, 94104",
+                "HOUSE_NO_EN": "620",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 94104,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "111 PINE ST, SAN FRANCISCO, CA 94111",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-007-SEL-b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 8,
+      "janId": "1592837460",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120821",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 94051627381,
+                "NAME_EN": "J*s*u* T*o*a*",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 94051627382,
+                "NAME_EN": "S*p*i* T*o*a*",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "1592837460"
+          },
+          "signature": "MOCK-SIG-US-008-c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120845",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465008",
+            "data": [
+              {
+                "NAME_EN": "JOSHUA THOMAS",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 94051627381,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "GEORGE THOMAS",
+                "FATHER_NAME_LL": null,
+                "DOB": "17/04/1987",
+                "MOTHER_NAME_EN": "BETTY THOMAS",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "3",
+                "GENDER": "MALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "SOPHIA THOMAS",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 3057482910,
+                "EMAIL": "joshua.thomas87@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "PNC BANK",
+                "ACCOUNT_NO": "10293847561029",
+                "IFSC_CODE": "PNCCUS33XXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 82000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "CIVIL ENGINEER",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "BACHELORS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "BRICKELL AVENUE",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "1200 Brickell Avenue, Suite 800, Miami, Miami-Dade County, FL, 33131",
+                "HOUSE_NO_EN": "1200",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 33131,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "200 S BISCAYNE BLVD, MIAMI, FL 33131",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-008-SEL-d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 9,
+      "janId": "8642097531",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120929",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 15263748591,
+                "NAME_EN": "M*g*n J*c*s*n",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 15263748592,
+                "NAME_EN": "R*a* J*c*s*n",
+                "MEMBER_TYPE": "MEM"
+              },
+              {
+                "MEMBER_ID": 15263748593,
+                "NAME_EN": "N*a* J*c*s*n",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "8642097531"
+          },
+          "signature": "MOCK-SIG-US-009-e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215120950",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465009",
+            "data": [
+              {
+                "NAME_EN": "RYAN JACKSON",
+                "NAME_LL": null,
+                "MEM_TYPE": "MEM",
+                "SRDR_MID": 15263748592,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "PAUL JACKSON",
+                "FATHER_NAME_LL": null,
+                "DOB": "30/06/1992",
+                "MOTHER_NAME_EN": "SANDRA JACKSON",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "3",
+                "GENDER": "MALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "MEGAN JACKSON",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 6028374619,
+                "EMAIL": "ryan.jackson92@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "U.S. BANK",
+                "ACCOUNT_NO": "21324354657687",
+                "IFSC_CODE": "USBKUS44IMT",
+                "REL_WITH_HOF": "HUSBAND",
+                "INCOME": 74000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "OPERATIONS SUPERVISOR",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "BACHELORS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "EAST CAMELBACK ROAD",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "2525 East Camelback Road, Phoenix, Maricopa County, AZ, 85016",
+                "HOUSE_NO_EN": "2525",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 85016,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "101 N FIRST AVE, PHOENIX, AZ 85003",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-009-SEL-f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5=="
+        },
+        "message": null
+      }
+    },
+    {
+      "sample_index": 10,
+      "janId": "5319753197",
+      "step_1_fetch_members_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "Members fetched successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215121035",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": null,
+            "data": [
+              {
+                "MEMBER_ID": 26374859601,
+                "NAME_EN": "H*n*a* W*i*e",
+                "MEMBER_TYPE": "HOF"
+              },
+              {
+                "MEMBER_ID": 26374859602,
+                "NAME_EN": "B*a*d*n W*i*e",
+                "MEMBER_TYPE": "MEM"
+              }
+            ],
+            "janId": "5319753197"
+          },
+          "signature": "MOCK-SIG-US-010-a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4=="
+        },
+        "message": null
+      },
+      "step_2_member_selection_response": {
+        "success": true,
+        "data": {
+          "response": {
+            "status": true,
+            "message": "OTP validated successfully",
+            "responseCode": "JAN_200",
+            "transactionId": "STAG20261215121058",
+            "schemeCode": "RAEMS",
+            "appCode": "JAN4203836",
+            "tid": "MOCK-TID-9012837465010",
+            "data": [
+              {
+                "NAME_EN": "HANNAH WHITE",
+                "NAME_LL": null,
+                "MEM_TYPE": "HOF",
+                "SRDR_MID": 26374859601,
+                "IS_DEATH": "N",
+                "FATHER_NAME_EN": "STEVEN HARRIS",
+                "FATHER_NAME_LL": null,
+                "DOB": "05/09/1994",
+                "MOTHER_NAME_EN": "CAROL HARRIS",
+                "MOTHER_NAME_LL": null,
+                "CASTE_ID": null,
+                "CAST": null,
+                "CATEGORY_ID": "1",
+                "CATEGORY_DESC_LL": "GENERAL",
+                "RELIGION_ID": null,
+                "RELIGION": null,
+                "GENDER_ID": "2",
+                "GENDER": "FEMALE",
+                "MARITAL_STATUS_ID": "7",
+                "MARITAL_STATUS_CODE": "7",
+                "MARITAL_STATUS": "MARRIED",
+                "SPOUCE_NAME_EN": "BRANDON WHITE",
+                "SPOUCE_NAME_LL": null,
+                "MOBILE_NO": 2126493821,
+                "EMAIL": "hannah.white94@example.com",
+                "RESIDENTIAL_STATUS": "RESIDENT",
+                "IS_ORPHAN": null,
+                "GUARDIAN_NAME": null,
+                "BANK": "CAPITAL ONE BANK",
+                "ACCOUNT_NO": "32435465768798",
+                "IFSC_CODE": "NFBKUS33XXX",
+                "REL_WITH_HOF": "SELF",
+                "INCOME": 115000,
+                "IS_INCOME_TAX_PAYER": 1,
+                "PAN_NO": null,
+                "OCCUPATION": "MARKETING DIRECTOR",
+                "FARMER_ID": null,
+                "SUB_OCCUPATION": null,
+                "GOVT_EMP_ID": null,
+                "EDUCATION": "MASTERS",
+                "ELECTRICITY_CONNECTION": null,
+                "ELECTRICITY_AGENCY": null,
+                "GAS_CONNECTION": null,
+                "WATER_CONNECTION": null,
+                "STREET_NAME_EN": "MADISON AVENUE",
+                "STREET_NAME_LL": null,
+                "ADDRESS": "515 Madison Avenue, Apt 18A, New York, New York County, NY, 10022",
+                "HOUSE_NO_EN": "515",
+                "HOUSE_NO_LL": null,
+                "BUILDING_NAME_EN": null,
+                "BUILDING_NAME_LL": null,
+                "PIN_CODE": 10022,
+                "IS_RURAL": "N",
+                "BANK_BRANCH": "299 PARK AVE, NEW YORK, NY 10171",
+                "SPECIALLY_ABLED": null,
+                "DEATH_EVENT_DATE": null
+              }
+            ],
+            "janId": null
+          },
+          "signature": "MOCK-SIG-US-010-SEL-b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3=="
+        },
+        "message": null
+      }
+    }
+  ]
+}
