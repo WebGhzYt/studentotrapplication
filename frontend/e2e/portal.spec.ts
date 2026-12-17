@@ -358,6 +358,8 @@ test.describe('Student OTR Portal E2E (Playwright)', () => {
     await page.getByRole('button', { name: /Student Applications/i }).click();
     await expect(page.getByRole('button', { name: /Export Excel/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Custom Export/i })).toBeVisible();
+    await expect(page.getByText(/All Form Flows Tokens/i)).toBeVisible();
+    await expect(page.getByText(/AI Tokens & Form Costing/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Knowledge & Rules/i }).click();
     await expect(page.getByText(/Dynamic Form, Age, Domicile & Fee Rules/i)).toBeVisible();
@@ -369,6 +371,7 @@ test.describe('Student OTR Portal E2E (Playwright)', () => {
     await expect(page.getByText('Prompt & Timing Audit', { exact: true })).toBeVisible();
     await expect(page.getByText('Automated Quality Checks', { exact: true })).toBeVisible();
     await expect(page.getByText(/AI \/ LLM \/ SLM Cost Calculation, Token Consumption & Cloud Comparison/i)).toBeVisible();
+    await expect(page.getByText(/Net Profit \/ Cost Savings Retained/i)).toBeVisible();
     await expect(page.getByText(/Same-Level Cloud Model Cost Comparison \(Google vs Meta vs Microsoft vs Amazon\)/i)).toBeVisible();
     await expect(page.getByText(/Day-Wise Token Consumption & Provider Cost Breakdown/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /Last 7 Days/i })).toBeVisible();

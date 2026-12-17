@@ -2607,5 +2607,23 @@ async def test_admin_ai_cost_token_analytics_and_provider_benchmarks(client: Asy
     assert srch.status_code == 200
     assert all("operator_ai_inspect" in r["step_name"] for r in srch.json()["requests"]["items"])
 
+    # 7. Profit summary & per-application form costing + Google/Amazon/Meta/Microsoft comparison
+    assert "profit_summary" in summary
+    assert summary["profit_summary"]["net_profit_inr"] > 0
+    apps_res = await client.get("/api/v1/admin/applications?page_size=20&sort_by=ai_total_tokens&sort_dir=desc", headers=adm_headers)
+    assert apps_res.status_code == 200, apps_res.text
+    apps_data = apps_res.json()
+    assert "ai_costing_summary" in apps_data
+    with_toks = [a for a in apps_data["items"] if (a.get("ai_costing") or {}).get("total_tokens", 0) > 0]
+    assert len(with_toks) >= 1
+    first_with = with_toks[0]
+    for pkey in ("google", "amazon", "meta", "microsoft"):
+        assert pkey in first_with["ai_costing"]["provider_costs"]
+        assert first_with["ai_costing"]["provider_costs"][pkey]["cost_usd"] >= 0
+    det_res = await client.get(f"/api/v1/admin/applications/{first_with['id']}", headers=adm_headers)
+    assert det_res.status_code == 200
+    assert len(det_res.json()["ai_costing"]["flows"]) >= 1
+
+
 
 

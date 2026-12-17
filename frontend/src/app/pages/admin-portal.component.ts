@@ -744,6 +744,8 @@ type TrashFilter = 'active' | 'deleted' | 'all';
                   <option value="application_no">Sort: App No</option>
                   <option value="full_name">Sort: Student Name</option>
                   <option value="total_fee">Sort: Total Fee</option>
+                  <option value="ai_total_tokens">Sort: AI Tokens</option>
+                  <option value="ai_google_cost_usd">Sort: Cloud Cost</option>
                   <option value="status">Sort: Status</option>
                 </select>
                 <select [ngModel]="adminAppCourseFilter()" (ngModelChange)="adminAppCourseFilter.set($event)" class="px-2.5 py-1.5 border rounded-lg bg-white">
@@ -773,6 +775,30 @@ type TrashFilter = 'active' | 'deleted' | 'all';
               </div>
             </div>
 
+            @if (adminAppCostSummary(); as cs) {
+              <div class="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50 via-slate-50 to-indigo-50 border border-emerald-200 grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+                <div>
+                  <div class="text-[10px] font-bold uppercase text-slate-500">All Form Flows Tokens</div>
+                  <div class="text-sm font-black text-slate-900">{{ cs.total_tokens }} tok</div>
+                  <div class="text-[10px] text-slate-600">In: {{ cs.total_prompt_tokens }} · Out: {{ cs.total_completion_tokens }}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-bold uppercase text-emerald-700">Our Actual Cost</div>
+                  <div class="text-sm font-black text-emerald-800">&#36;{{ (+cs.actual_cost_usd).toFixed(5) }}</div>
+                  <div class="text-[10px] font-bold text-emerald-700">Rs. {{ (+cs.actual_cost_inr).toFixed(2) }}</div>
+                </div>
+                @for (pk of ['google', 'amazon', 'meta', 'microsoft']; track pk) {
+                  @if (cs.provider_totals?.[pk]; as pt) {
+                    <div>
+                      <div class="text-[10px] font-bold uppercase text-slate-500">{{ pt.provider }} Cost</div>
+                      <div class="text-sm font-black text-slate-900">&#36;{{ (+pt.total_cost_usd).toFixed(5) }}</div>
+                      <div class="text-[10px] text-emerald-700 font-semibold">Rs. {{ (+pt.total_cost_inr).toFixed(2) }} · Save {{ pt.savings_percent }}%</div>
+                    </div>
+                  }
+                }
+              </div>
+            }
+
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-50 border-b text-slate-600 uppercase text-[10px]">
@@ -782,6 +808,7 @@ type TrashFilter = 'active' | 'deleted' | 'all';
                     <th class="p-2.5">Course &amp; Stream</th>
                     <th class="p-2.5">Domicile &amp; Gender</th>
                     <th class="p-2.5">Fee</th>
+                    <th class="p-2.5">AI Tokens &amp; Form Costing (G/A/M/MS)</th>
                     <th class="p-2.5">Status &amp; Enrollment</th>
                     <th class="p-2.5 text-right">Actions</th>
                   </tr>
@@ -821,6 +848,25 @@ type TrashFilter = 'active' | 'deleted' | 'all';
                           <div class="text-[10px] font-bold text-amber-700 mt-0.5">+ ₹{{ a.late_fee }} Late Fee</div>
                         }
                       </td>
+                      <td class="p-2.5 min-w-[205px]">
+                        @if (a.ai_costing; as ac) {
+                          <div class="font-bold text-slate-900">{{ ac.total_tokens }} tok <span class="text-[10px] font-normal text-slate-500">({{ ac.total_flows }} flows)</span></div>
+                          <div class="text-[10px] text-slate-500">In {{ ac.prompt_tokens }} · Out {{ ac.completion_tokens }}</div>
+                          <div class="text-[10px] font-bold text-emerald-700 mt-0.5">
+                            Ours: &#36;{{ (+ac.actual_cost_usd).toFixed(5) }} (Rs.{{ (+ac.actual_cost_inr).toFixed(2) }}) · Save {{ ac.net_savings_percent }}%
+                          </div>
+                          @if (ac.total_tokens > 0 && ac.provider_costs; as pc) {
+                            <div class="text-[10px] text-slate-600 font-mono mt-0.5 space-x-1">
+                              <span>G:&#36;{{ (+pc.google?.cost_usd).toFixed(5) }}</span>
+                              <span>A:&#36;{{ (+pc.amazon?.cost_usd).toFixed(5) }}</span>
+                              <span>M:&#36;{{ (+pc.meta?.cost_usd).toFixed(5) }}</span>
+                              <span>MS:&#36;{{ (+pc.microsoft?.cost_usd).toFixed(5) }}</span>
+                            </div>
+                          }
+                        } @else {
+                          <span class="text-[11px] text-slate-400">0 tokens</span>
+                        }
+                      </td>
                       <td class="p-2.5">
                         <span [class]="a.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : a.status === 'REJECTED' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'" class="px-2 py-0.5 rounded-full font-bold text-[10px]">
                           {{ a.status }}
@@ -848,7 +894,7 @@ type TrashFilter = 'active' | 'deleted' | 'all';
                     </tr>
                   } @empty {
                     <tr>
-                      <td colspan="7" class="p-6 text-center text-slate-400">No student applications match the current filters.</td>
+                      <td colspan="8" class="p-6 text-center text-slate-400">No student applications match the current filters.</td>
                     </tr>
                   }
                 </tbody>
@@ -925,6 +971,82 @@ type TrashFilter = 'active' | 'deleted' | 'all';
                   }
                 </div>
               </div>
+
+              @if (detail.ai_costing; as fc) {
+                <div class="p-4 rounded-xl bg-slate-50 border border-indigo-200 space-y-3 text-xs">
+                  <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                      <div class="font-extrabold text-slate-900 text-sm">Form-Filling AI Token Costing &amp; Cloud Comparison (Google vs Amazon vs Meta vs Microsoft)</div>
+                      <div class="text-[11px] text-slate-500">Tokens &amp; exact cost for every AI workflow executed during this student's OTR &amp; application form.</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">
+                      Profit / Saved vs Avg Cloud: Rs. {{ (+fc.net_savings_inr).toFixed(2) }} ({{ fc.net_savings_percent }}%)
+                    </span>
+                  </div>
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                    <div class="p-2.5 rounded-lg bg-white border">
+                      <div class="text-[10px] text-slate-500 font-bold uppercase">Form AI Tokens</div>
+                      <div class="font-black text-slate-900 text-sm">{{ fc.total_tokens }} tok</div>
+                      <div class="text-[10px] text-slate-500">In {{ fc.prompt_tokens }} / Out {{ fc.completion_tokens }}</div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                      <div class="text-[10px] text-emerald-700 font-bold uppercase">Our Cost ({{ fc.total_flows }} flows)</div>
+                      <div class="font-black text-emerald-900 text-sm">&#36;{{ (+fc.actual_cost_usd).toFixed(5) }}</div>
+                      <div class="text-[10px] font-bold text-emerald-700">Rs. {{ (+fc.actual_cost_inr).toFixed(2) }}</div>
+                    </div>
+                    @for (pk of ['google', 'amazon', 'meta', 'microsoft']; track pk) {
+                      @if (fc.provider_costs?.[pk]; as pv) {
+                        <div class="p-2.5 rounded-lg bg-white border">
+                          <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-extrabold text-slate-800 uppercase">{{ pv.provider }}</span>
+                            <span class="text-[9px] font-bold text-emerald-700">-{{ pv.savings_percent }}%</span>
+                          </div>
+                          <div class="font-black text-slate-900 text-sm">&#36;{{ (+pv.cost_usd).toFixed(5) }}</div>
+                          <div class="text-[10px] text-slate-500 truncate" [title]="(pv.equivalent_models || []).join(', ')">Rs. {{ (+pv.cost_inr).toFixed(2) }} · Save Rs. {{ (+pv.savings_inr).toFixed(2) }}</div>
+                        </div>
+                      }
+                    }
+                  </div>
+                  <div class="overflow-x-auto bg-white border rounded-lg">
+                    <table class="w-full text-left text-[11px]">
+                      <thead class="bg-slate-100 text-slate-700">
+                        <tr>
+                          <th class="p-2">Flow / Step</th>
+                          <th class="p-2">Tier</th>
+                          <th class="p-2">Model Used</th>
+                          <th class="p-2">In Tok</th>
+                          <th class="p-2">Out Tok</th>
+                          <th class="p-2">Total Tok</th>
+                          <th class="p-2">Ours</th>
+                          <th class="p-2">Google</th>
+                          <th class="p-2">Amazon</th>
+                          <th class="p-2">Meta</th>
+                          <th class="p-2">Microsoft</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-200">
+                        @for (fl of fc.flows || []; track fl.id) {
+                          <tr>
+                            <td class="p-2 font-semibold">{{ fl.step_name }}</td>
+                            <td class="p-2 font-bold">{{ fl.ai_tier }}</td>
+                            <td class="p-2 font-mono">{{ fl.model_used }}</td>
+                            <td class="p-2">{{ fl.prompt_tokens }}</td>
+                            <td class="p-2">{{ fl.completion_tokens }}</td>
+                            <td class="p-2 font-bold">{{ fl.total_tokens }}</td>
+                            <td class="p-2 font-bold text-emerald-700">&#36;{{ (+fl.actual_cost_usd).toFixed(5) }}</td>
+                            <td class="p-2 font-mono">&#36;{{ (+fl.google_cost_usd).toFixed(5) }}</td>
+                            <td class="p-2 font-mono">&#36;{{ (+fl.amazon_cost_usd).toFixed(5) }}</td>
+                            <td class="p-2 font-mono">&#36;{{ (+fl.meta_cost_usd).toFixed(5) }}</td>
+                            <td class="p-2 font-mono">&#36;{{ (+fl.microsoft_cost_usd).toFixed(5) }}</td>
+                          </tr>
+                        } @empty {
+                          <tr><td colspan="11" class="p-3 text-center text-slate-400">No AI flow events logged for this form yet.</td></tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
 
               @if (!detail.application.is_deleted) {
                 <div class="flex flex-wrap items-center gap-2 pt-2 border-t text-xs">
@@ -1416,6 +1538,32 @@ type TrashFilter = 'active' | 'deleted' | 'all';
                   <div class="text-[11px] font-bold text-emerald-700">Rs. {{ (+ac.summary.actual_cost_inr).toFixed(2) }}</div>
                 </div>
               </div>
+
+              <!-- What We Gain / Net Profit & Savings in Tokens and Amount -->
+              @if (ac.summary.profit_summary; as prof) {
+                <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border border-emerald-300 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase text-emerald-800">Net Profit / Cost Savings Retained</div>
+                    <div class="text-xl font-black text-emerald-950 mt-0.5">&#36;{{ (+prof.net_profit_usd).toFixed(5) }} <span class="text-sm font-bold text-emerald-700">(Rs. {{ (+prof.net_profit_inr).toFixed(2) }})</span></div>
+                    <div class="text-[11px] font-bold text-emerald-700">{{ prof.net_profit_percent }}% saved vs avg Google/Meta/MS/Amazon bill (Rs. {{ (+prof.avg_cloud_cost_inr).toFixed(2) }})</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase text-slate-600">Peak Advantage Provider</div>
+                    <div class="text-lg font-black text-slate-900 mt-0.5">vs {{ prof.peak_provider }}: Save &#36;{{ (+prof.peak_savings_usd).toFixed(5) }}</div>
+                    <div class="text-[11px] font-bold text-emerald-700">Rs. {{ (+prof.peak_savings_inr).toFixed(2) }} ({{ prof.peak_savings_percent }}% lower)</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase text-slate-600">Token Yield &amp; Value per 1K Tokens</div>
+                    <div class="text-lg font-black text-indigo-900 mt-0.5">{{ prof.avg_tokens_per_request }} tok / req</div>
+                    <div class="text-[11px] text-slate-600">Saved per 1K tokens: &#36;{{ (+prof.savings_per_1k_tokens_usd).toFixed(5) }} (Rs. {{ (+prof.savings_per_1k_tokens_inr).toFixed(3) }})</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-extrabold uppercase text-slate-600">Free Token Capacity per Re. 1 Saved</div>
+                    <div class="text-lg font-black text-slate-900 mt-0.5">{{ prof.tokens_per_inr_saved }} tokens / Re.</div>
+                    <div class="text-[11px] text-slate-600">Processed locally across {{ ac.summary.total_tokens }} total tokens</div>
+                  </div>
+                </div>
+              }
 
               <!-- Same-Tier Cloud Provider Benchmark Cards: Google, Meta, Microsoft, Amazon -->
               <div>
@@ -3023,6 +3171,7 @@ export class AdminPortalComponent implements OnInit {
   flowEntPageSize = signal(6);
 
   adminApplications = signal<any[]>([]);
+  adminAppCostSummary = signal<any | null>(null);
   adminAppSearch = '';
   adminAppStatusFilter = '';
   adminAppDomicileFilter = '';
@@ -3813,6 +3962,7 @@ export class AdminPortalComponent implements OnInit {
       page_size: this.adminAppPageSize(),
     });
     this.adminApplications.set(res.items || []);
+    this.adminAppCostSummary.set(res.ai_costing_summary || null);
     this.adminAppTotal.set(res.total || 0);
     this.adminAppTotalPages.set(res.total_pages || 1);
   }

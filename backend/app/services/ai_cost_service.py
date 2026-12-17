@@ -283,6 +283,29 @@ def compute_ai_cost_analytics(
             "savings_percent": sav_pct,
         }
 
+    avg_cloud_usd = (
+        sum(provider_totals[p]["total_cost_usd"] for p in ("google", "meta", "microsoft", "amazon")) / 4.0
+    )
+    max_cloud_key = max(("google", "meta", "microsoft", "amazon"), key=lambda p: provider_totals[p]["total_cost_usd"])
+    net_profit_usd = max(0.0, avg_cloud_usd - total_actual_usd)
+    net_profit_pct = round((net_profit_usd / avg_cloud_usd) * 100.0, 1) if avg_cloud_usd > 0 else 100.0
+    tok_k = max(total_tok / 1000.0, 1e-9)
+    profit_summary = {
+        "avg_cloud_cost_usd": round(avg_cloud_usd, 6),
+        "avg_cloud_cost_inr": round(avg_cloud_usd * USD_TO_INR, 2),
+        "net_profit_usd": round(net_profit_usd, 6),
+        "net_profit_inr": round(net_profit_usd * USD_TO_INR, 2),
+        "net_profit_percent": net_profit_pct,
+        "peak_provider": provider_totals[max_cloud_key]["provider"],
+        "peak_savings_usd": provider_totals[max_cloud_key]["savings_usd"],
+        "peak_savings_inr": provider_totals[max_cloud_key]["savings_inr"],
+        "peak_savings_percent": provider_totals[max_cloud_key]["savings_percent"],
+        "avg_tokens_per_request": round(total_tok / max(1, len(rows)), 1) if rows else 0.0,
+        "savings_per_1k_tokens_usd": round(net_profit_usd / tok_k, 6) if total_tok > 0 else 0.0,
+        "savings_per_1k_tokens_inr": round((net_profit_usd * USD_TO_INR) / tok_k, 4) if total_tok > 0 else 0.0,
+        "tokens_per_inr_saved": round(total_tok / max(net_profit_usd * USD_TO_INR, 1e-6), 0) if net_profit_usd > 0 else 0,
+    }
+
     tier_map: dict[str, dict[str, Any]] = {}
     for tkey in ("SLM", "LLM", "VISION_OCR"):
         trows = [r for r in rows if r["ai_tier"] == tkey]
@@ -401,6 +424,7 @@ def compute_ai_cost_analytics(
             "actual_cost_usd": round(total_actual_usd, 6),
             "actual_cost_inr": round(total_actual_usd * USD_TO_INR, 2),
             "provider_totals": provider_totals,
+            "profit_summary": profit_summary,
         },
         "tier_breakdown": list(tier_map.values()),
         "daily_breakdown": daily_breakdown,
@@ -413,4 +437,37 @@ def compute_ai_cost_analytics(
             "page_size": page_size,
             "total_pages": total_pages,
         },
+    }
+
+
+def compute_application_flow_cost(events: list[Any]) -> dict[str, Any]:
+    """Compute token usage and same-tier Google/Meta/Microsoft/Amazon comparison for a single application's flows."""
+    analytics = compute_ai_cost_analytics(events, days=0, page=1, page_size=200, sort_by="created_at", sort_dir="asc")
+    s = analytics["summary"]
+    ptot = s["provider_totals"]
+    prof = s["profit_summary"]
+    return {
+        "usd_to_inr": USD_TO_INR,
+        "total_flows": s["total_requests"],
+        "prompt_tokens": s["total_prompt_tokens"],
+        "completion_tokens": s["total_completion_tokens"],
+        "total_tokens": s["total_tokens"],
+        "actual_cost_usd": s["actual_cost_usd"],
+        "actual_cost_inr": s["actual_cost_inr"],
+        "net_savings_usd": prof["net_profit_usd"],
+        "net_savings_inr": prof["net_profit_inr"],
+        "net_savings_percent": prof["net_profit_percent"],
+        "provider_costs": {
+            pkey: {
+                "provider": ptot[pkey]["provider"],
+                "equivalent_models": ptot[pkey]["equivalent_models"],
+                "cost_usd": ptot[pkey]["total_cost_usd"],
+                "cost_inr": ptot[pkey]["total_cost_inr"],
+                "savings_usd": ptot[pkey]["savings_usd"],
+                "savings_inr": ptot[pkey]["savings_inr"],
+                "savings_percent": ptot[pkey]["savings_percent"],
+            }
+            for pkey in ("google", "meta", "microsoft", "amazon")
+        },
+        "flows": analytics["requests"]["items"],
     }

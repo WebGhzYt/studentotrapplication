@@ -21,6 +21,11 @@ from app.db.models import (
     StudentProfile,
     WorkflowAuditEvent,
 )
+from app.services.ai_cost_service import (
+    compute_ai_cost_analytics,
+    compute_application_flow_cost,
+    is_ai_usage_event,
+)
 from app.services.audit_service import record_audit_event
 from app.services.storage_service import sign_storage_key
 
@@ -77,6 +82,28 @@ async def list_student_applications(
                 }
             )
 
+    entity_ids_all: set[str] = set()
+    for app, profile, _, _, _ in rows:
+        entity_ids_all.add(app.id)
+        entity_ids_all.add(profile.id)
+        entity_ids_all.add(profile.user_id)
+
+    events_by_entity: dict[str, list[WorkflowAuditEvent]] = {}
+    if entity_ids_all:
+        ev_rows = (
+            await db.execute(
+                select(WorkflowAuditEvent)
+                .where(
+                    WorkflowAuditEvent.entity_id.in_(list(entity_ids_all)),
+                    WorkflowAuditEvent.is_deleted == False,  # noqa: E712
+                )
+                .order_by(WorkflowAuditEvent.created_at.asc())
+            )
+        ).scalars().all()
+        for ev in ev_rows:
+            if is_ai_usage_event(ev):
+                events_by_entity.setdefault(ev.entity_id, []).append(ev)
+
     filtered: list[dict[str, Any]] = []
     for app, profile, course, stream, gender in rows:
         snapshot = app.submitted_profile_snapshot or {}
@@ -99,6 +126,14 @@ async def list_student_applications(
                 continue
         photo_storage_key = snapshot.get("photo_storage_key", profile.photo_storage_key)
         photo_sig, photo_exp = sign_storage_key(photo_storage_key, expires_in=1800)
+        seen_ev_ids: set[int] = set()
+        app_events: list[WorkflowAuditEvent] = []
+        for eid in (app.id, profile.id, profile.user_id):
+            for ev in events_by_entity.get(eid, []):
+                if ev.id not in seen_ev_ids:
+                    seen_ev_ids.add(ev.id)
+                    app_events.append(ev)
+        app_cost_full = compute_application_flow_cost(app_events)
         filtered.append(
             {
                 "id": app.id,
@@ -128,6 +163,21 @@ async def list_student_applications(
                 "is_fee_exempt": app.is_fee_exempt,
                 "exemption_reason": app.exemption_reason,
                 "photo_url": f"/api/v1/storage/blob?key={photo_storage_key}&sig={photo_sig}&expires={photo_exp}",
+                "ai_costing": {
+                    "total_flows": app_cost_full["total_flows"],
+                    "prompt_tokens": app_cost_full["prompt_tokens"],
+                    "completion_tokens": app_cost_full["completion_tokens"],
+                    "total_tokens": app_cost_full["total_tokens"],
+                    "actual_cost_usd": app_cost_full["actual_cost_usd"],
+                    "actual_cost_inr": app_cost_full["actual_cost_inr"],
+                    "net_savings_usd": app_cost_full["net_savings_usd"],
+                    "net_savings_inr": app_cost_full["net_savings_inr"],
+                    "net_savings_percent": app_cost_full["net_savings_percent"],
+                    "provider_costs": app_cost_full["provider_costs"],
+                },
+                "ai_total_tokens": app_cost_full["total_tokens"],
+                "ai_google_cost_usd": app_cost_full["provider_costs"]["google"]["cost_usd"],
+                "_app_events": app_events,
                 "submitted_at": app.submitted_at.isoformat() if app.submitted_at else (app.created_at.isoformat() if app.created_at else ""),
                 "reviewed_at": app.reviewed_at.isoformat() if app.reviewed_at else None,
                 "review_remarks": app.review_remarks,
@@ -135,6 +185,17 @@ async def list_student_applications(
                 "deleted_at": app.deleted_at.isoformat() if app.deleted_at else None,
             }
         )
+
+    all_filtered_events_map: dict[int, WorkflowAuditEvent] = {}
+    for item in filtered:
+        for ev in item.pop("_app_events", []):
+            all_filtered_events_map[ev.id] = ev
+    batch_cost_summary = compute_ai_cost_analytics(
+        list(all_filtered_events_map.values()),
+        days=0,
+        page=1,
+        page_size=1,
+    )["summary"]
 
     reverse = sort_dir.lower() != "asc"
     allowed_sort = {
@@ -147,6 +208,8 @@ async def list_student_applications(
         "total_fee",
         "status",
         "submitted_at",
+        "ai_total_tokens",
+        "ai_google_cost_usd",
     }
     key_name = sort_by if sort_by in allowed_sort else "submitted_at"
     filtered.sort(key=lambda item: (item.get(key_name) is None, item.get(key_name) or ""), reverse=reverse)
@@ -163,6 +226,7 @@ async def list_student_applications(
         "page": safe_page,
         "page_size": page_size,
         "total_pages": total_pages,
+        "ai_costing_summary": batch_cost_summary,
     }
 
 
@@ -263,6 +327,10 @@ async def fetch_application_detail(db: AsyncSession, app_id: str) -> dict[str, A
         )
     ).scalars().all()
 
+    ai_costing = compute_application_flow_cost(
+        [a for a in audits if not a.is_deleted and is_ai_usage_event(a)]
+    )
+
     return {
         "application": {
             "id": app.id,
@@ -325,6 +393,7 @@ async def fetch_application_detail(db: AsyncSession, app_id: str) -> dict[str, A
         ],
         "documents": doc_list,
         "available_documents": available_doc_list,
+        "ai_costing": ai_costing,
         "audit_timeline": [
             {
                 "id": a.id,
@@ -332,6 +401,7 @@ async def fetch_application_detail(db: AsyncSession, app_id: str) -> dict[str, A
                 "step_name": a.step_name,
                 "model_used": a.model_used,
                 "latency_ms": a.latency_ms,
+                "token_usage": a.token_usage,
                 "status": a.status,
                 "created_at": a.created_at.isoformat() if a.created_at else None,
             }

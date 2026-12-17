@@ -988,6 +988,58 @@ async def _seed_sample_users_and_applications(db: AsyncSession, *, academic_year
             )
     await db.flush()
 
+    seeded_apps = (
+        await db.execute(
+            select(Application).where(Application.application_no.like("APP-2027-80%"))
+        )
+    ).scalars().all()
+    if seeded_apps:
+        app_id_list = [a.id for a in seeded_apps]
+        existing_app_ev_ids = {
+            row[0]
+            for row in (
+                await db.execute(
+                    select(WorkflowAuditEvent.entity_id).where(
+                        WorkflowAuditEvent.entity_id.in_(app_id_list),
+                        WorkflowAuditEvent.token_usage.is_not(None),
+                    )
+                )
+            ).all()
+        }
+        for app_idx, s_app in enumerate(seeded_apps, start=1):
+            if s_app.id in existing_app_ev_ids:
+                continue
+            flow_steps = [
+                ("ai_photo_inspection", "ollama/gemma4:e2b-vision", 540 + app_idx * 15, 145 + app_idx * 5, 58 + app_idx * 3),
+                ("ocr_pydantic_extract", "ollama/gemma4:e2b", 760 + app_idx * 20, 390 + app_idx * 18, 175 + app_idx * 9),
+                ("apply_with_ai_assist", "ollama/llama3.2:1b", 230 + app_idx * 12, 320 + app_idx * 15, 150 + app_idx * 8),
+                ("student_preview_ai_validate", "ollama/llama3.2:1b", 265 + app_idx * 10, 285 + app_idx * 14, 120 + app_idx * 6),
+            ]
+            if s_app.status in ("APPROVED", "REJECTED"):
+                insp_model = "huggingface/Qwen/Qwen2.5-7B-Instruct" if app_idx % 4 == 0 else "ollama/gemma4:e2b"
+                flow_steps.append(
+                    ("operator_ai_inspect", insp_model, 490 + app_idx * 18, 510 + app_idx * 20, 215 + app_idx * 10)
+                )
+            base_ts = s_app.submitted_at or s_app.created_at or now
+            for s_offset, (st_name, st_model, st_lat, p_tok, c_tok) in enumerate(flow_steps):
+                db.add(
+                    WorkflowAuditEvent(
+                        correlation_id=f"app-flow-{s_app.application_no}-{s_offset + 1}",
+                        entity_type="APPLICATION",
+                        entity_id=s_app.id,
+                        actor_type="AI_AGENT",
+                        actor_id=op_user.id if op_user else None,
+                        step_name=st_name,
+                        model_used=st_model,
+                        latency_ms=st_lat,
+                        token_usage={"prompt_tokens": p_tok, "completion_tokens": c_tok},
+                        status="SUCCESS",
+                        payload_masked={"application_no": s_app.application_no, "seeded_flow": True},
+                        created_at=base_ts + timedelta(minutes=s_offset * 3),
+                    )
+                )
+        await db.flush()
+
     existing_ai_events = (
         await db.execute(
             select(WorkflowAuditEvent).where(WorkflowAuditEvent.token_usage.is_not(None))
