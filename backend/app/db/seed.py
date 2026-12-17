@@ -35,6 +35,7 @@ from app.db.models import (
     SEOConfig,
     StudentProfile,
     User,
+    WorkflowAuditEvent,
 )
 
 # 1x1 tiny PNG for valid lightweight sample student photos
@@ -986,3 +987,39 @@ async def _seed_sample_users_and_applications(db: AsyncSession, *, academic_year
                 )
             )
     await db.flush()
+
+    existing_ai_events = (
+        await db.execute(
+            select(WorkflowAuditEvent).where(WorkflowAuditEvent.token_usage.is_not(None))
+        )
+    ).scalars().all()
+    if len(existing_ai_events) < 3:
+        ai_samples = [
+            ("OTR", "seed-student-1", "AI_AGENT", "ai_photo_inspection", "ollama/gemma4:e2b-vision", 620, 145, 58, 5),
+            ("OTR", "seed-student-2", "AI_AGENT", "ocr_pydantic_extract", "ollama/gemma4:e2b", 890, 410, 195, 4),
+            ("APPLICATION", "seed-app-1", "AI_AGENT", "rag_generate", "huggingface/Qwen/Qwen2.5-7B-Instruct", 740, 680, 260, 3),
+            ("OTR", "seed-student-3", "AI_AGENT", "student_preview_ai_validate", "ollama/llama3.2:1b", 285, 290, 118, 2),
+            ("APPLICATION", "seed-app-2", "AI_AGENT", "operator_ai_inspect", "ollama/gemma4:e2b", 510, 520, 210, 2),
+            ("APPLICATION", "seed-app-3", "AI_AGENT", "apply_with_ai_assist", "ollama/llama3.2:1b", 240, 340, 165, 1),
+            ("APPLICATION", "seed-app-4", "AI_AGENT", "rag_generate", "ollama/llama3.2:1b", 310, 790, 320, 1),
+            ("APPLICATION", "seed-app-5", "AI_AGENT", "operator_ai_inspect", "webllm/Llama-3.2-1B-Instruct-q4f16_1", 190, 460, 175, 0),
+        ]
+        for idx_ev, (etype, eid, atype, step_n, model_n, lat, ptok, ctok, days_ago) in enumerate(ai_samples):
+            ev_ts = now - timedelta(days=days_ago, hours=idx_ev + 1)
+            db.add(
+                WorkflowAuditEvent(
+                    correlation_id=f"seed-ai-cost-{idx_ev + 1}",
+                    entity_type=etype,
+                    entity_id=eid,
+                    actor_type=atype,
+                    actor_id=op_user.id if op_user else None,
+                    step_name=step_n,
+                    model_used=model_n,
+                    latency_ms=lat,
+                    token_usage={"prompt_tokens": ptok, "completion_tokens": ctok},
+                    status="SUCCESS",
+                    payload_masked={"seeded_sample": True, "tier_sample": True},
+                    created_at=ev_ts,
+                )
+            )
+        await db.flush()

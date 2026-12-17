@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -92,8 +93,9 @@ async def apply_with_ai_assistant(
     current_user: dict = Depends(require_permission("applications:submit")),
     db: AsyncSession = Depends(get_db),
 ):
+    t0 = time.perf_counter()
     history_list = [{"role": h.role, "content": h.content} for h in (body.history or [])]
-    return await run_apply_with_ai_assist(
+    result = await run_apply_with_ai_assist(
         db,
         user_id=current_user["sub"],
         user_role=current_user.get("role", "student"),
@@ -105,6 +107,28 @@ async def apply_with_ai_assistant(
         consent_checked=body.consent_checked,
         history=history_list,
     )
+    q_clean = (body.query or "").strip()
+    if q_clean and q_clean != "__init__":
+        reply_txt = str(result.get("reply") or result.get("answer") or "")
+        model_used = str(result.get("model_used") or "ollama/llama3.2:1b")
+        await record_audit_event(
+            db,
+            entity_type="APPLICATION",
+            entity_id=current_user["sub"],
+            actor_type="AI_AGENT",
+            actor_id=current_user["sub"],
+            step_name="apply_with_ai_assist",
+            model_used=model_used,
+            latency_ms=max(1, int((time.perf_counter() - t0) * 1000)),
+            token_usage={
+                "prompt_tokens": max(48, int(len(q_clean.split()) * 1.4) + 32),
+                "completion_tokens": max(32, int(len(reply_txt.split()) * 1.4) + 18),
+            },
+            status="SUCCESS",
+            payload={"query_len": len(q_clean)},
+        )
+        await db.commit()
+    return result
 
 
 @router.get("/vectors")

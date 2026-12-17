@@ -54,6 +54,7 @@ from app.db.models import (
     WorkflowAuditEvent,
 )
 from app.db.session import get_db
+from app.services.ai_cost_service import compute_ai_cost_analytics
 from app.services.ai_inspector import inspect_application_with_ai
 from app.services.application_review import (
     apply_application_decision,
@@ -1118,6 +1119,41 @@ async def get_monitoring_metrics(
         "recent_user_activities": recent_activity,
         "observability": get_observability_status(),
     }
+
+
+@router.get("/monitoring/ai-costs")
+async def get_monitoring_ai_costs(
+    days: int = Query(default=0, ge=0, le=3650),
+    from_date: str | None = Query(default=None),
+    to_date: str | None = Query(default=None),
+    search: str | None = Query(default=None),
+    tier: str | None = Query(default=None),
+    model_filter: str | None = Query(default=None),
+    sort_by: str = Query(default="created_at"),
+    sort_dir: str = Query(default="desc"),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=200),
+    include_deleted: bool = Query(default=False),
+    _: dict = Depends(require_permission("admin:monitoring_read")),
+    db: AsyncSession = Depends(get_db),
+):
+    stmt = select(WorkflowAuditEvent).order_by(WorkflowAuditEvent.created_at.desc()).limit(2000)
+    if not include_deleted:
+        stmt = stmt.where(WorkflowAuditEvent.is_deleted == False)  # noqa: E712
+    events = (await db.execute(stmt)).scalars().all()
+    return compute_ai_cost_analytics(
+        events,
+        days=days,
+        from_date=from_date,
+        to_date=to_date,
+        search=search,
+        tier=tier,
+        model_filter=model_filter,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get("/observability/status")

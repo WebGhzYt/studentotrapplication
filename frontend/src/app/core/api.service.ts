@@ -409,6 +409,16 @@ export class ApiService {
     );
   }
 
+  getAdminAiCosts(params: Record<string, string | number | boolean> = {}): Promise<any> {
+    const clean: Record<string, string> = {};
+    for (const [k, v] of Object.entries(params)) {
+      if (v !== '' && v !== null && v !== undefined) {
+        clean[k] = String(v);
+      }
+    }
+    return firstValueFrom(this.http.get('/api/v1/admin/monitoring/ai-costs', { params: clean }));
+  }
+
   deleteAuditEvent(id: number): Promise<any> {
     return firstValueFrom(this.http.delete(`/api/v1/admin/audit-events/${id}`));
   }

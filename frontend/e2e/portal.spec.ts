@@ -368,6 +368,10 @@ test.describe('Student OTR Portal E2E (Playwright)', () => {
     await expect(page.getByText('Workflow Trace Log', { exact: true })).toBeVisible();
     await expect(page.getByText('Prompt & Timing Audit', { exact: true })).toBeVisible();
     await expect(page.getByText('Automated Quality Checks', { exact: true })).toBeVisible();
+    await expect(page.getByText(/AI \/ LLM \/ SLM Cost Calculation, Token Consumption & Cloud Comparison/i)).toBeVisible();
+    await expect(page.getByText(/Same-Level Cloud Model Cost Comparison \(Google vs Meta vs Microsoft vs Amazon\)/i)).toBeVisible();
+    await expect(page.getByText(/Day-Wise Token Consumption & Provider Cost Breakdown/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Last 7 Days/i })).toBeVisible();
 
     await page.getByRole('button', { name: /^Masters$/i }).click();
     await expect(page.getByText(/Required Supporting Documents by Course Level/i)).toBeVisible();

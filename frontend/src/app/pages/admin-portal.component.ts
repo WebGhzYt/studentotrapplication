@@ -1340,6 +1340,239 @@ type TrashFilter = 'active' | 'deleted' | 'all';
             </div>
           }
 
+          @if (aiCosts(); as ac) {
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+              <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base">AI / LLM / SLM Cost Calculation, Token Consumption &amp; Cloud Comparison</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Per-request prompt/output tokens, day-wise breakdown, and same-tier cost comparison against Google, Meta, Microsoft, and Amazon equivalent models (1 USD = Rs. {{ ac.usd_to_inr }}).
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <button type="button" (click)="exportAiCostCsv()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 cursor-pointer">Export Cost CSV</button>
+                  <button type="button" (click)="loadAiCosts()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800 cursor-pointer">Refresh Analytics</button>
+                </div>
+              </div>
+
+              <!-- Day Presets, Date Range, Tier, Model & Search Filters -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-700">Day Window:</span>
+                  <button type="button" (click)="setAiCostDaysPreset(0)" [class]="aiCostDays() === 0 && !aiCostFromDate() ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border'" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer">All Days</button>
+                  <button type="button" (click)="setAiCostDaysPreset(1)" [class]="aiCostDays() === 1 ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border'" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer">Today (1d)</button>
+                  <button type="button" (click)="setAiCostDaysPreset(7)" [class]="aiCostDays() === 7 ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border'" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer">Last 7 Days</button>
+                  <button type="button" (click)="setAiCostDaysPreset(30)" [class]="aiCostDays() === 30 ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border'" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer">Last 30 Days</button>
+                  <div class="flex items-center gap-1.5 ml-auto">
+                    <label class="text-slate-600 font-semibold">From:</label>
+                    <input type="date" [ngModel]="aiCostFromDate()" (ngModelChange)="aiCostFromDate.set($event); aiCostDays.set(0); aiCostPage.set(1); loadAiCosts()" class="px-2 py-1 border rounded-lg bg-white" />
+                    <label class="text-slate-600 font-semibold">To:</label>
+                    <input type="date" [ngModel]="aiCostToDate()" (ngModelChange)="aiCostToDate.set($event); aiCostDays.set(0); aiCostPage.set(1); loadAiCosts()" class="px-2 py-1 border rounded-lg bg-white" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select [ngModel]="aiCostTier()" (ngModelChange)="aiCostTier.set($event); aiCostPage.set(1); loadAiCosts()" class="px-2.5 py-1.5 border rounded-lg bg-white font-semibold">
+                    <option value="">All Tiers (SLM + LLM + Vision)</option>
+                    <option value="SLM">SLM (Small Language Model)</option>
+                    <option value="LLM">LLM (Large Language Model)</option>
+                    <option value="VISION_OCR">VISION_OCR (Multimodal / OCR)</option>
+                  </select>
+                  <select [ngModel]="aiCostModelFilter()" (ngModelChange)="aiCostModelFilter.set($event); aiCostPage.set(1); loadAiCosts()" class="px-2.5 py-1.5 border rounded-lg bg-white">
+                    <option value="">All Models</option>
+                    @for (mod of ac.available_models || []; track mod) {
+                      <option [value]="mod">{{ mod }}</option>
+                    }
+                  </select>
+                  <input [ngModel]="aiCostSearch()" (ngModelChange)="aiCostSearch.set($event); aiCostPage.set(1); loadAiCosts()" placeholder="Search step, model, tier, entity ID..." class="flex-1 min-w-[200px] px-3 py-1.5 border rounded-lg bg-white" />
+                  <button type="button" (click)="resetAiCostFilters()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold hover:bg-slate-100 cursor-pointer">Reset Filters</button>
+                </div>
+              </div>
+
+              <!-- Token & Actual Cost KPI Summary -->
+              <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+                  <div class="text-indigo-700 font-semibold">AI Requests (Filtered)</div>
+                  <div class="text-xl font-black text-indigo-950 mt-1">{{ ac.summary.total_requests }}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                  <div class="text-sky-700 font-semibold">Prompt / Input Tokens</div>
+                  <div class="text-xl font-black text-sky-950 mt-1">{{ ac.summary.total_prompt_tokens }}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-violet-50 border border-violet-200">
+                  <div class="text-violet-700 font-semibold">Completion / Output Tokens</div>
+                  <div class="text-xl font-black text-violet-950 mt-1">{{ ac.summary.total_completion_tokens }}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-300">
+                  <div class="text-slate-700 font-semibold">Total Token Consumption</div>
+                  <div class="text-xl font-black text-slate-900 mt-1">{{ ac.summary.total_tokens }}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                  <div class="text-emerald-800 font-semibold">Current Stack Cost</div>
+                  <div class="text-xl font-black text-emerald-900 mt-1">&#36;{{ (+ac.summary.actual_cost_usd).toFixed(5) }}</div>
+                  <div class="text-[11px] font-bold text-emerald-700">Rs. {{ (+ac.summary.actual_cost_inr).toFixed(2) }}</div>
+                </div>
+              </div>
+
+              <!-- Same-Tier Cloud Provider Benchmark Cards: Google, Meta, Microsoft, Amazon -->
+              <div>
+                <div class="text-xs font-extrabold text-slate-800 mb-2">Same-Level Cloud Model Cost Comparison (Google vs Meta vs Microsoft vs Amazon)</div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  @for (pk of ['google', 'meta', 'microsoft', 'amazon']; track pk) {
+                    @if (ac.summary.provider_totals?.[pk]; as prov) {
+                      <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                        <div class="flex items-center justify-between">
+                          <span class="font-black text-slate-900 text-sm">{{ prov.provider }}</span>
+                          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Save {{ prov.savings_percent }}%</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate" [title]="(prov.equivalent_models || []).join(', ')">
+                          Model: {{ (prov.equivalent_models || []).join(', ') }}
+                        </div>
+                        <div class="text-lg font-black text-slate-900 pt-1">&#36;{{ (+prov.total_cost_usd).toFixed(5) }}</div>
+                        <div class="text-[11px] text-slate-600">Rs. {{ (+prov.total_cost_inr).toFixed(2) }} · Est. Savings: Rs. {{ (+prov.savings_inr).toFixed(2) }}</div>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+
+              <!-- Tier Breakdown Strip (SLM / LLM / VISION_OCR) -->
+              <div class="grid md:grid-cols-3 gap-3 text-xs">
+                @for (tb of ac.tier_breakdown || []; track tb.tier) {
+                  <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+                    <div>
+                      <span class="px-2 py-0.5 rounded font-black text-[10px]" [class]="tb.tier === 'SLM' ? 'bg-indigo-100 text-indigo-800' : (tb.tier === 'LLM' ? 'bg-amber-100 text-amber-800' : 'bg-cyan-100 text-cyan-800')">{{ tb.tier }}</span>
+                      <div class="font-bold text-slate-800 mt-1">{{ tb.requests }} req · {{ tb.total_tokens }} tokens</div>
+                      <div class="text-[11px] text-slate-500">In: {{ tb.prompt_tokens }} · Out: {{ tb.completion_tokens }}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-extrabold text-emerald-700">&#36;{{ (+tb.actual_cost_usd).toFixed(5) }}</div>
+                      <div class="text-[10px] text-slate-500">Google: &#36;{{ (+tb.google_cost_usd).toFixed(5) }}</div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Day-Wise Cost & Token Summary Table -->
+              <div class="space-y-2">
+                <div class="text-xs font-extrabold text-slate-800">Day-Wise Token Consumption &amp; Provider Cost Breakdown</div>
+                <div class="overflow-x-auto border rounded-xl">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-100 text-slate-700">
+                      <tr>
+                        <th class="p-2.5">Date</th>
+                        <th class="p-2.5">Requests (SLM/LLM/Vis)</th>
+                        <th class="p-2.5">Prompt Tokens</th>
+                        <th class="p-2.5">Output Tokens</th>
+                        <th class="p-2.5">Total Tokens</th>
+                        <th class="p-2.5">Avg Latency</th>
+                        <th class="p-2.5">Actual Cost</th>
+                        <th class="p-2.5">Google</th>
+                        <th class="p-2.5">Meta</th>
+                        <th class="p-2.5">Microsoft</th>
+                        <th class="p-2.5">Amazon</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                      @for (d of ac.daily_breakdown || []; track d.date) {
+                        <tr class="hover:bg-slate-50">
+                          <td class="p-2.5 font-mono font-bold">{{ d.date }}</td>
+                          <td class="p-2.5">{{ d.requests }} <span class="text-slate-500">({{ d.slm_requests }}/{{ d.llm_requests }}/{{ d.vision_requests }})</span></td>
+                          <td class="p-2.5">{{ d.prompt_tokens }}</td>
+                          <td class="p-2.5">{{ d.completion_tokens }}</td>
+                          <td class="p-2.5 font-bold">{{ d.total_tokens }}</td>
+                          <td class="p-2.5">{{ d.avg_latency_ms }} ms</td>
+                          <td class="p-2.5 font-bold text-emerald-700">&#36;{{ (+d.actual_cost_usd).toFixed(5) }} (Rs.{{ (+d.actual_cost_inr).toFixed(2) }})</td>
+                          <td class="p-2.5 font-mono">&#36;{{ (+d.google_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono">&#36;{{ (+d.meta_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono">&#36;{{ (+d.microsoft_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono">&#36;{{ (+d.amazon_cost_usd).toFixed(5) }}</td>
+                        </tr>
+                      } @empty {
+                        <tr><td colspan="11" class="p-4 text-center text-slate-500">No AI requests match the selected day window / filters.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Sortable Per-Request Token & Cost Table -->
+              <div class="space-y-2">
+                <div class="text-xs font-extrabold text-slate-800">Per-Request Token Consumption &amp; Equivalent Cloud Cost (Click Headers to Sort)</div>
+                <div class="overflow-x-auto border rounded-xl">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-100 text-slate-700">
+                      <tr>
+                        <th (click)="toggleAiCostSort('created_at')" class="p-2.5 cursor-pointer select-none">Timestamp {{ icon(aiCostSortBy(), aiCostSortDir(), 'created_at') }}</th>
+                        <th (click)="toggleAiCostSort('step_name')" class="p-2.5 cursor-pointer select-none">Flow / Step {{ icon(aiCostSortBy(), aiCostSortDir(), 'step_name') }}</th>
+                        <th (click)="toggleAiCostSort('ai_tier')" class="p-2.5 cursor-pointer select-none">Tier {{ icon(aiCostSortBy(), aiCostSortDir(), 'ai_tier') }}</th>
+                        <th (click)="toggleAiCostSort('model_used')" class="p-2.5 cursor-pointer select-none">Model {{ icon(aiCostSortBy(), aiCostSortDir(), 'model_used') }}</th>
+                        <th (click)="toggleAiCostSort('prompt_tokens')" class="p-2.5 cursor-pointer select-none">In Tok {{ icon(aiCostSortBy(), aiCostSortDir(), 'prompt_tokens') }}</th>
+                        <th (click)="toggleAiCostSort('completion_tokens')" class="p-2.5 cursor-pointer select-none">Out Tok {{ icon(aiCostSortBy(), aiCostSortDir(), 'completion_tokens') }}</th>
+                        <th (click)="toggleAiCostSort('total_tokens')" class="p-2.5 cursor-pointer select-none">Total Tok {{ icon(aiCostSortBy(), aiCostSortDir(), 'total_tokens') }}</th>
+                        <th (click)="toggleAiCostSort('latency_ms')" class="p-2.5 cursor-pointer select-none">Latency {{ icon(aiCostSortBy(), aiCostSortDir(), 'latency_ms') }}</th>
+                        <th (click)="toggleAiCostSort('actual_cost_usd')" class="p-2.5 cursor-pointer select-none">Actual {{ icon(aiCostSortBy(), aiCostSortDir(), 'actual_cost_usd') }}</th>
+                        <th (click)="toggleAiCostSort('google_cost_usd')" class="p-2.5 cursor-pointer select-none">Google {{ icon(aiCostSortBy(), aiCostSortDir(), 'google_cost_usd') }}</th>
+                        <th class="p-2.5">Meta</th>
+                        <th (click)="toggleAiCostSort('microsoft_cost_usd')" class="p-2.5 cursor-pointer select-none">Microsoft {{ icon(aiCostSortBy(), aiCostSortDir(), 'microsoft_cost_usd') }}</th>
+                        <th class="p-2.5">Amazon</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                      @for (r of ac.requests?.items || []; track r.id) {
+                        <tr class="hover:bg-slate-50">
+                          <td class="p-2.5 font-mono text-[11px] whitespace-nowrap">{{ r.created_at | date:'short' }}</td>
+                          <td class="p-2.5 font-semibold">{{ r.step_name }}</td>
+                          <td class="p-2.5">
+                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px]" [class]="r.ai_tier === 'SLM' ? 'bg-indigo-100 text-indigo-800' : (r.ai_tier === 'LLM' ? 'bg-amber-100 text-amber-800' : 'bg-cyan-100 text-cyan-800')">{{ r.ai_tier }}</span>
+                          </td>
+                          <td class="p-2.5 font-mono text-[11px]">{{ r.model_used }}</td>
+                          <td class="p-2.5">{{ r.prompt_tokens }}</td>
+                          <td class="p-2.5">{{ r.completion_tokens }}</td>
+                          <td class="p-2.5 font-bold">{{ r.total_tokens }}</td>
+                          <td class="p-2.5">{{ r.latency_ms }} ms</td>
+                          <td class="p-2.5 font-bold text-emerald-700">&#36;{{ (+r.actual_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono" [title]="r.benchmarks?.google?.model">&#36;{{ (+r.google_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono" [title]="r.benchmarks?.meta?.model">&#36;{{ (+r.meta_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono" [title]="r.benchmarks?.microsoft?.model">&#36;{{ (+r.microsoft_cost_usd).toFixed(5) }}</td>
+                          <td class="p-2.5 font-mono" [title]="r.benchmarks?.amazon?.model">&#36;{{ (+r.amazon_cost_usd).toFixed(5) }}</td>
+                        </tr>
+                      } @empty {
+                        <tr><td colspan="13" class="p-4 text-center text-slate-500">No per-request AI cost records found.</td></tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                <app-pagination-bar
+                  [total]="ac.requests?.total || 0"
+                  [page]="ac.requests?.page || 1"
+                  [pageSize]="ac.requests?.page_size || 10"
+                  [totalPages]="ac.requests?.total_pages || 1"
+                  (pageChange)="aiCostPage.set($event); loadAiCosts()"
+                  (pageSizeChange)="aiCostPageSize.set($event); aiCostPage.set(1); loadAiCosts()" />
+              </div>
+
+              <!-- Same-Tier Reference Rates Table (per 1M tokens USD) -->
+              <details class="text-xs border rounded-xl p-3 bg-slate-50">
+                <summary class="font-bold text-slate-700 cursor-pointer">Reference Benchmark Rates (USD per 1M Input / Output Tokens across Same-Tier Models)</summary>
+                <div class="grid md:grid-cols-3 gap-3 mt-3">
+                  @for (tkey of ['SLM', 'LLM', 'VISION_OCR']; track tkey) {
+                    <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                      <div class="font-extrabold text-slate-900">{{ tkey }} Tier</div>
+                      @for (pk of ['google', 'meta', 'microsoft', 'amazon']; track pk) {
+                        @if (ac.model_catalog_rates?.[tkey]?.[pk]; as spec) {
+                          <div class="flex justify-between text-[11px] text-slate-600">
+                            <span><strong>{{ spec.provider }}</strong> ({{ spec.model }})</span>
+                            <span class="font-mono">&#36;{{ spec.input_per_1m_usd }} / &#36;{{ spec.output_per_1m_usd }}</span>
+                          </div>
+                        }
+                      }
+                    </div>
+                  }
+                </div>
+              </details>
+            </div>
+          }
+
           <div class="grid lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2">
@@ -2854,6 +3087,17 @@ export class AdminPortalComponent implements OnInit {
   stepPageSize = signal(5);
 
   metrics = signal<any>(null);
+  aiCosts = signal<any | null>(null);
+  aiCostDays = signal<number>(0);
+  aiCostFromDate = signal<string>('');
+  aiCostToDate = signal<string>('');
+  aiCostSearch = signal<string>('');
+  aiCostTier = signal<string>('');
+  aiCostModelFilter = signal<string>('');
+  aiCostSortBy = signal<string>('created_at');
+  aiCostSortDir = signal<'asc' | 'desc'>('desc');
+  aiCostPage = signal<number>(1);
+  aiCostPageSize = signal<number>(10);
   perfSearch = signal('');
   perfSortKey = signal('calls');
   perfSortDir = signal<'asc' | 'desc'>('desc');
@@ -3261,7 +3505,93 @@ export class AdminPortalComponent implements OnInit {
   }
 
   async refreshMetrics(): Promise<void> {
-    this.metrics.set(await this.api.getMonitoringMetrics(this.actTrashFilter() !== 'active'));
+    const [m] = await Promise.all([
+      this.api.getMonitoringMetrics(this.actTrashFilter() !== 'active'),
+      this.loadAiCosts(),
+    ]);
+    this.metrics.set(m);
+  }
+
+  async loadAiCosts(): Promise<void> {
+    const res = await this.api.getAdminAiCosts({
+      days: this.aiCostDays(),
+      from_date: this.aiCostFromDate(),
+      to_date: this.aiCostToDate(),
+      search: this.aiCostSearch(),
+      tier: this.aiCostTier(),
+      model_filter: this.aiCostModelFilter(),
+      sort_by: this.aiCostSortBy(),
+      sort_dir: this.aiCostSortDir(),
+      page: this.aiCostPage(),
+      page_size: this.aiCostPageSize(),
+      include_deleted: this.actTrashFilter() !== 'active',
+    });
+    this.aiCosts.set(res);
+  }
+
+  setAiCostDaysPreset(days: number): void {
+    this.aiCostDays.set(days);
+    this.aiCostFromDate.set('');
+    this.aiCostToDate.set('');
+    this.aiCostPage.set(1);
+    this.loadAiCosts();
+  }
+
+  toggleAiCostSort(col: string): void {
+    if (this.aiCostSortBy() === col) {
+      this.aiCostSortDir.set(this.aiCostSortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.aiCostSortBy.set(col);
+      this.aiCostSortDir.set('desc');
+    }
+    this.aiCostPage.set(1);
+    this.loadAiCosts();
+  }
+
+  resetAiCostFilters(): void {
+    this.aiCostDays.set(0);
+    this.aiCostFromDate.set('');
+    this.aiCostToDate.set('');
+    this.aiCostSearch.set('');
+    this.aiCostTier.set('');
+    this.aiCostModelFilter.set('');
+    this.aiCostSortBy.set('created_at');
+    this.aiCostSortDir.set('desc');
+    this.aiCostPage.set(1);
+    this.loadAiCosts();
+  }
+
+  exportAiCostCsv(): void {
+    const ac = this.aiCosts();
+    if (!ac) return;
+    const rows = ac.requests?.items || [];
+    const header = ['Timestamp', 'Date', 'Step', 'Tier', 'Model', 'PromptTokens', 'CompletionTokens', 'TotalTokens', 'LatencyMs', 'ActualUSD', 'GoogleUSD', 'MetaUSD', 'MicrosoftUSD', 'AmazonUSD'];
+    const lines = [header.join(',')];
+    for (const r of rows) {
+      lines.push([
+        r.created_at || '',
+        r.date || '',
+        r.step_name || '',
+        r.ai_tier || '',
+        `"${String(r.model_used || '').replace(/"/g, '""')}"`,
+        r.prompt_tokens ?? 0,
+        r.completion_tokens ?? 0,
+        r.total_tokens ?? 0,
+        r.latency_ms ?? 0,
+        r.actual_cost_usd ?? 0,
+        r.google_cost_usd ?? 0,
+        r.meta_cost_usd ?? 0,
+        r.microsoft_cost_usd ?? 0,
+        r.amazon_cost_usd ?? 0,
+      ].join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ai-cost-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async loadRealUsers(): Promise<void> {

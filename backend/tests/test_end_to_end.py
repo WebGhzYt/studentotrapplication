@@ -2549,3 +2549,63 @@ async def test_course_doc_requirements_counselor_and_sample_users(client: AsyncC
     assert ok_app.json()["status"] == "UNDER_REVIEW"
 
 
+@pytest.mark.asyncio
+async def test_admin_ai_cost_token_analytics_and_provider_benchmarks(client: AsyncClient):
+    adm_token = await _login(client, "admin@demo.org", "Admin@123")
+    stu_token = await _login(client, "student@demo.org", "Student@123")
+    adm_headers = {"Authorization": f"Bearer {adm_token}"}
+    stu_headers = {"Authorization": f"Bearer {stu_token}"}
+
+    # 1. Student denied from admin AI cost endpoint
+    deny = await client.get("/api/v1/admin/monitoring/ai-costs", headers=stu_headers)
+    assert deny.status_code == 403
+
+    # 2. Trigger live RAG call to verify dynamic token tracking is recorded
+    rag = await client.post(
+        "/api/v1/rag/ask",
+        json={"query": "What is the fee for Rajasthan female student?", "model_tier": "SLM"},
+        headers=stu_headers,
+    )
+    assert rag.status_code == 200
+
+    # 3. Fetch full AI cost analytics + Google / Meta / Microsoft / Amazon comparisons
+    res = await client.get("/api/v1/admin/monitoring/ai-costs", headers=adm_headers)
+    assert res.status_code == 200, res.text
+    data = res.json()
+    summary = data["summary"]
+    assert summary["total_requests"] >= 8
+    assert summary["total_tokens"] > 0
+    assert summary["total_prompt_tokens"] > 0
+    assert summary["total_completion_tokens"] > 0
+    ptot = summary["provider_totals"]
+    for prov in ("google", "meta", "microsoft", "amazon"):
+        assert prov in ptot
+        assert ptot[prov]["total_cost_usd"] > 0
+        assert ptot[prov]["savings_percent"] >= 0
+        assert len(ptot[prov]["equivalent_models"]) >= 1
+
+    # 4. Day-wise aggregation & date-window filtering (days=2 vs all)
+    assert len(data["daily_breakdown"]) >= 2
+    res_2d = await client.get("/api/v1/admin/monitoring/ai-costs?days=2", headers=adm_headers)
+    assert res_2d.status_code == 200
+    assert res_2d.json()["summary"]["total_requests"] <= summary["total_requests"]
+
+    # 5. Tier filter (SLM), search, and sorting by total_tokens DESC
+    slm_res = await client.get(
+        "/api/v1/admin/monitoring/ai-costs?tier=SLM&sort_by=total_tokens&sort_dir=desc",
+        headers=adm_headers,
+    )
+    assert slm_res.status_code == 200
+    slm_items = slm_res.json()["requests"]["items"]
+    assert len(slm_items) >= 1
+    assert all(r["ai_tier"] == "SLM" for r in slm_items)
+    tokens_seq = [r["total_tokens"] for r in slm_items]
+    assert tokens_seq == sorted(tokens_seq, reverse=True)
+
+    # 6. Search by step name narrows cleanly
+    srch = await client.get("/api/v1/admin/monitoring/ai-costs?search=operator_ai_inspect", headers=adm_headers)
+    assert srch.status_code == 200
+    assert all("operator_ai_inspect" in r["step_name"] for r in srch.json()["requests"]["items"])
+
+
+
